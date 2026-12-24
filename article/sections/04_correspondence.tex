@@ -1,0 +1,60 @@
+%======================================================================
+\section{Statement Comparison: Do the Lean Statements Express Conjecture~\ref{conj:mathdb}?}
+\label{sec:correspondence}
+%======================================================================
+
+MathDB \#408864 asks whether the published Lean statements capture the intended effective Mordell conjecture \cite{MathDB408864}. Table~\ref{tab:correspondence} compares each component of Conjecture~\ref{conj:mathdb} against \code{EffectiveMordell.lean} (\decl{Plane} and \decl{JointStatement}) and \code{EffectiveMordellSharp.lean} (\decl{Special} and \decl{AllDegrees}), keeping verbatim Lean content (\lblLean) separate from our mathematical assessment (\lblInterp).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}p{2.25cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{4.25cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Aspect} & \textbf{MathDB \#408864} \lblClass & \textbf{Published Lean statements} \lblLean & \textbf{Match / gap \& whether standard arguments close it} \lblInterp \\
+\midrule
+Curve model & Smooth projective geometrically connected $C \subseteq \mathbb{P}^N_K$ given by homogeneous equations & \code{EffectiveMordell}: bivariate $G \in K[X_0, X_1]$ (possibly singular affine plane model). \code{SmoothPlane}: smooth homogeneous $G \in F[X_0, X_1, X_2]$, $N \ge 4$. \code{Superelliptic}: $s^N = f(t)$ with $m \in \{aN, aN-1\}$. & \textbf{Narrower.} General $C \subseteq \mathbb{P}^N_K$ is not quantified directly, and affine $G(x,y)=0$ omits points at infinity of $\overline{V(G)} \subseteq \mathbb{P}^2_K$. \emph{Standard bridge:} every smooth $C \subseteq \mathbb{P}^N_K$ is birational over $K$ to a plane curve via generic linear projection; effective elimination produces $G$ and bounds the finite exceptional, singular, and infinity loci. \\
+\addlinespace[3pt]
+Genus $g \ge 2$ & Geometric genus $g \ge 2$ of smooth projective $C/K$ & \decl{HasLargeHeight} uses asymptotic Riemann--Roch $\dim L(D) + g = \deg D + 1$; \decl{PlaneGenus} proves equivalence with \decl{HasModel} ($\dim_{\Qbar} H^0(C, \Omega^1) \ge 2$ for a \code{SmoothCurve $\Qbar$}). & \textbf{Matches.} Despite the misleading identifier \decl{HasLargeHeight}, \decl{PlaneGenus} certifies scheme-theoretic equivalence with geometric genus $g \ge 2$ in characteristic~$0$. \\
+\addlinespace[3pt]
+Number field $K$ & Arbitrary number field $K$ (given e.g.\ by minimal polynomial of a primitive element) & Arbitrary \code{(K : Type) [Field K] [NumberField K]} of degree $d = [K:\mathbb{Q}]$, plus an explicit embedding \code{i : K $\to$+* AlgebraicNumbers}. & \textbf{Matches.} Every number field embeds in \code{Type 0} and admits at least one embedding $i : K \hookrightarrow \Qbar$; geometric irreducibility and genus of $i(G)$ are independent of $i$. \\
+\addlinespace[3pt]
+Point height & Projective absolute logarithmic Weil height $h_{\mathbb{P}^N}(P)$ for all $P \in C(K)$ & \code{EffectiveMordell}: \decl{absoluteLogHeight (P j)} for $j \in \{0,1\}$ on affine $P \in K^2$ with $G(P)=0$ (including singular points). \code{SmoothPlane}: $h(P_j/P_i)$ on all charts $P_i \neq 0$. \code{Superelliptic}: $h(t)$ only. & \textbf{Equivalent on affine plane charts; narrower for $\mathbb{P}^N$.} On $\mathbb{A}^2 \subset \mathbb{P}^2$, $\max(h(P_0), h(P_1)) \le h([1:P_0:P_1]) \le h(P_0)+h(P_1) \le 2B$. For $C \subseteq \mathbb{P}^N_K$, transferring height back from a plane model uses the degree and coefficient height of the birational inverse map. \\
+\addlinespace[3pt]
+Curve height $h(C)$ & Height of coefficients of defining equations of $C \subseteq \mathbb{P}^N_K$ & \code{EffectiveMordell} / \code{AllDegrees}: upper bound $H \ge \max_{\mathbf{m}} h(G_{\mathbf{m}})$ (entrywise, forces $H \ge 0$). \code{Special}: sum $h_P(G)$ or $h_U(f)$. & \textbf{Equivalent up to scaling.} Dividing $G$ by one nonzero coefficient makes $\max_{\mathbf{m}} h(G_{\mathbf{m}}) \le h_{\mathbb{P}}(G) \le \binom{\delta+2}{2} \max_{\mathbf{m}} h(G_{\mathbf{m}})$. \\
+\addlinespace[3pt]
+Effectivity / algorithm & Halting algorithm $(K, C) \mapsto B(K, C)$ (or $C(K)$) & Closed-form elementary real upper bounds~\eqref{eq:em-plane-bound} and~\eqref{eq:ems-alldegrees-mordell}; no formalized \code{Computable}/\code{Partrec} algorithm in \code{EffectiveMordell.lean} or \code{EffectiveMordellSharp.lean}. & \textbf{Unformalized algorithmic wrapper.} The closed-form formulas are elementary and computable from $(\delta, d, H, |\Delta_K|)$, which are computable from $(K, G)$; converting $(K, C \subseteq \mathbb{P}^N_K)$ to $B$ or $C(K)$ requires unformalized effective projection, discriminant/height computation, and Northcott enumeration. \\
+\addlinespace[3pt]
+Vojta-shape bound~\eqref{eq:vojta-shape} & $h(P) \le c_1 h(C) + c_2 \log|\Delta_K| + c_3$ with $c_i(g, N, \deg C, d)$ & \code{EffectiveMordell}: linear in $H$ and $\log|\Delta_K|$, $c_i$ depending only on $\delta, d$. \code{AllDegrees.Mordell}: polynomial $\delta^{2^{420}}$, normalized $\frac{\log|\Delta_K|}{d}$, polylogarithmic in $d$. & \textbf{Matches and strengthens for plane models.} On plane models, \code{EffectiveMordell.Plane} achieves~\eqref{eq:vojta-shape}, and \code{AllDegrees.Mordell} improves the $d$-dependence dramatically to $(1 + \log d)^{2^{55}}$. \\
+\bottomrule
+\end{tabularx}
+\caption{Correspondence between MathDB \#408864 and the published Lean statements \code{EffectiveMordell} and \code{EffectiveMordellSharp}.}
+\label{tab:correspondence}
+\end{table}
+
+\subsection{Detailed Assessment of the Remaining Gaps}
+\label{subsec:gaps}
+
+Reading Table~\ref{tab:correspondence} carefully, the mathematical distance between \code{EffectiveMordell.JointStatement} (or \code{EffectiveMordellSharp.AllDegrees.Mordell}) and MathDB Conjecture~\ref{conj:mathdb} reduces to \textbf{two concrete, non-vacuous gaps} plus \textbf{three harmless technical conventions} \lblInterp:
+
+\paragraph{Gap 1: From smooth projective curves $C \subseteq \mathbb{P}^N_K$ to plane affine models $G(x,y) = 0$ \lblInterp.}
+A smooth projective curve $C \subseteq \mathbb{P}^N_K$ of genus $g \ge 2$ rarely embeds smoothly in $\mathbb{P}^2_K$; for instance, no smooth plane curve has genus $2$, because $(\delta-1)(\delta-2)/2$ skips $2$ \lblClass. Crucially, \code{EffectiveMordell.Plane} does \emph{not} require $G(x,y)=0$ to be smooth: it applies to \emph{arbitrary singular} geometrically irreducible plane curves whose normalization has genus $g \ge 2$, and bounds the coordinates of every affine $K$-point of $G(x,y)=0$ (including singular points) \lblLean.
+
+To deduce Conjecture~\ref{conj:mathdb} for an arbitrary explicitly given smooth projective curve $C \subseteq \mathbb{P}^N_K$ from \code{EffectiveMordell.JointStatement}, one runs a standard effective projection argument \lblInterp:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item Choose a projective linear change of coordinates over $\mathbb{Q}$ so that $C$ does not meet the hyperplane $Z_0 = 0$ in any component and the affine coordinates $z_k = Z_k / Z_0$ ($k = 1, \dots, N$) separate the generic points of $C$. Explicitly, by testing small integer linear combinations $x = \sum c_k z_k$ and $y = \sum c'_k z_k$ (via Gr{\"o}bner bases or Macaulay resultants over $K$), one finds a birational map $\pi : C \rightdasharrow \overline{C}' \subseteq \mathbb{P}^2_K$ onto a plane curve with affine equation $G(x, y) = 0$ of computable degree $\delta$ and coefficient height bound $H$, together with rational inverse formulas $z_k = A_k(x, y)/B_k(x, y)$ valid outside a computable finite exceptional set $E \subset C$ (the poles of $x, y$, the zeros of $B_k$, and the singular locus of $G = 0$).
+  \item Every point $P \in C(K) \setminus E$ maps to an affine point $(x(P), y(P)) \in K^2$ satisfying $G(x(P), y(P)) = 0$. Applying \code{EffectiveMordell.JointStatement} (or \code{EffectiveMordellSharp.AllDegrees.Mordell}) yields an explicit upper bound $B_0$ on $\max(h(x(P)), h(y(P)))$, which via the rational formulas $z_k = A_k/B_k$ gives an explicit upper bound $B_1$ on $h_{\mathbb{P}^N}(P)$.
+  \item The finite set $E$ is cut out by explicit zero-dimensional ideals in $\mathbb{P}^N_K$; elimination to univariate polynomials gives an explicit Cauchy-type height bound $B_2$ on every $P \in E(K)$ (including all points of $C$ on $Z_0 = 0$). Setting $B(K, C) = \max(B_1, B_2)$ bounds $h_{\mathbb{P}^N}(P)$ for every $P \in C(K)$.
+\end{enumerate}
+Because \code{EffectiveMordell.lean} does not formalize this projection or elimination step, the bridge from $C \subseteq \mathbb{P}^N_K$ to plane models remains outside the published Lean statements \lblInterp. Note, however, that every ingredient in steps 1--3 is elementary effective commutative algebra over a characteristic-$0$ number field \lblClass.
+
+\paragraph{Gap 2: Formalized Turing computability vs.\ explicit closed-form bounds \lblInterp.}
+Unlike \code{EffectiveFaltings.lean} (which includes \code{Computable a}) and \code{SharpMordellConjecture.lean} (which includes \code{Computable (nestedBound 22)}), neither \code{EffectiveMordell.lean} nor \code{EffectiveMordellSharp.lean} contains a formalized \code{Computable} or \code{Partrec} algorithm \lblLean. Instead, both give closed-form elementary expressions in $(\delta, d, H, |\Delta_K|)$. Mathematically, evaluating~\eqref{eq:em-plane-bound} or~\eqref{eq:ems-alldegrees-mordell} from a minimal polynomial of $K$ and coefficients of $G$ is elementary: one computes an upper bound on $|\Delta_K|$ (even the discriminant of the defining polynomial of a primitive algebraic integer suffices as an upper bound on $|\Delta_K|$) and a rational upper bound $H \ge \max_{\mathbf{m}} h(G_{\mathbf{m}})$, then enumerates all points in $\mathbb{P}^N(K)$ of height $\le B$ via Northcott's property \lblInterp.
+
+We emphasize the sharp divide between \emph{theoretical effectivity} and \emph{practical computation} \lblInterp: for a genus-$2$ curve over $\mathbb{Q}$ ($d=1$) with plane degree $\delta = 5$, the additive term in~\eqref{eq:em-plane-bound} is $75^{4 \cdot 10^{16}}$, and the multiplicative factor in~\eqref{eq:ems-alldegrees-mordell} is $5^{2^{420}}$ (where $2^{420} \approx 2.7 \times 10^{126}$). Direct Northcott search up to such bounds is astronomically infeasible, even though both bounds are far smaller than the Ackermann constants $\operatorname{ack}(17,\cdot)$ and $\operatorname{ack}(28,\cdot)$ appearing in \code{EffectiveFaltings} and \code{EffectiveShafarevich} \lblLean.
+
+\paragraph{Technical conventions that do not narrow the statement \lblInterp.}
+Three features of \code{EffectiveMordell.lean} and \code{EffectiveMordellSharp.lean} might look suspicious at first glance yet are mathematically sound:
+(i) \decl{HasLargeHeight} is purely a misnomer for irreducibility plus genus $\ge 2$, with no height restriction;
+(ii) \decl{Smooth N G} in \code{EffectiveMordellSharp.lean} omits $G(P)=0$ from the Jacobian non-vanishing hypothesis, which is equivalent in characteristic $0$ for $N \ge 1$ by Euler's identity;
+(iii) restricting $K$ to \code{Type 0} and $C$ to \code{Scheme.\{0\}}, and taking an explicit embedding $i : K \hookrightarrow \Qbar$, loses no mathematical generality for number fields and projective curves \lblInterp.

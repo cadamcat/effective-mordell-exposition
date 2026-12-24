@@ -1,0 +1,50 @@
+%======================================================================
+\section{Verification Status, Caveats, and Open Questions}
+\label{sec:status}
+%======================================================================
+
+\subsection{What Independent Checkers Reported}
+
+We did not build or run any proof checker on this codebase. Every verification fact below is taken from Andrew Sutherland's verification pages (the summary page \code{index.html}, dated 16 December 2026 16:08~UTC; \code{project-03/index.html}, dated 13 December 2026 01:59~UTC; and \code{VERIFICATION.md} in \code{alpoge-anon-claude}) \cite{SutherlandReadable2026} \lblCheck:
+\begin{itemize}[leftmargin=1.5em, itemsep=2.5pt]
+  \item \textbf{Toolchain and isolation} \lblCheck. Every project was built offline in a sandbox on 192-core AWS machines (AMD EPYC 9R45 for \code{project-03}) against Lean v4.34.1 and pristine Mathlib commit \code{d13f23b7} (confirmed byte-identical across all 8 package directories). Source-file SHA-256 digests were checked before and after each build.
+  \item \textbf{Unedited release vs.\ readable edition for \code{project-03}} \lblCheck. In the 12--13 December verification of the unedited coded release (\code{project-03/index.html}), \code{project-03} (8,042 modules, 1,145,984 lines) built in 1,994~s with 0 errors; all 10 target theorems reported strictly the three standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}; whole-closure replays passed under \code{leanchecker --fresh} (36~min 58~s) and \code{lean4lean --fresh} (50~min 2~s). Both \code{EffectiveMordellProved} and \code{EffectiveMordellSharpProvedA} passed all eight per-target checks even in the unedited release. Three other targets in \code{project-03} (\code{ErdosSzemerediProved}, \code{HeightConjectureProved}, \code{UniformMordellCountSharpProvedC}) hit a \code{whnfCore} step-budget limit in bundled \code{con-leche}/\code{con-ron} on a single long proof (\code{P/VojtaSharpForm/JacobianHeightDescent/OneDim.lean}); splitting that proof into lemmas (adding 68 lines, without altering any statement) resolved the limit, and \code{EffectiveMordellProved} and \code{EffectiveMordellSharpProvedA} do not import \code{OneDim.lean} \lblLean{} \lblCheck.
+  \item \textbf{Final 16 December readable-edition run} \lblCheck. Across all 15 projects (59 target theorems in 56 proof files covering all 41 published statements), all 448 per-target checks and all 50 whole-closure replays passed, together with all 480 checks on 60 standalone ``further theorems.'' For \code{03-effective-mordell-skolem-ridout} (git tree \code{d6796f1b...}, 8,042 modules, 1,146,052 lines), the full readable-edition build took 42~min 58~s with 0 errors; for \code{06-vojta} (which proves \code{EffectiveMordellSharp.AllDegrees}, 6,152 modules, 798,418 lines), the build took 31~min 18~s with 0 errors; for \code{11-abc-roth-subspace-class-groups} (which proves \code{MordellPlaneCurves}, 3,434 modules, 482,645 lines), 16~min 10~s with 0 errors.
+\end{itemize}
+
+Table~\ref{tab:checker} records the exact per-target checker breakdown reported on \code{project-03/index.html} (unedited release, with export sizes and runtimes) alongside the final readable-edition pass status from \code{VERIFICATION.md} \cite{SutherlandReadable2026} \lblCheck.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X l l l@{}}
+\toprule
+\textbf{Check} & \textbf{What it tests} \lblCheck & \textbf{\code{EffectiveMordellProved}} & \textbf{\code{EffectiveMordellSharpProvedA}} & \textbf{Final (16 Dec)} \\
+\midrule
+Challenge export & Uncompressed \code{lean4export} v4.34.0 & 577~MB & 423~MB & --- \\
+Solution export & Uncompressed \code{lean4export} v4.34.0 & 2,765~MB & 2,262~MB & --- \\
+\code{con-leche --compare} & Matches published statement, std.\ axioms only & pass (36~s) & pass (27~s) & pass \\
+\code{con-ron --compare} & Independent statement comparison & pass (44~s) & pass (31~s) & pass \\
+\code{leanchecker --from-export} & Lean v4.36.0 default kernel on export & pass (10~m 18~s) & pass (7~m 44~s) & pass \\
+\code{leanchecker-paranoid} & Lean paranoid kernel on export & pass (11~m 51~s) & pass (9~m 14~s) & pass \\
+\code{nanoda} & Independent Rust kernel (Lean v4.36.0) & pass (1~m 39~s) & pass (1~m 14~s) & pass \\
+\code{con-leche} & Independent kernel type-check & pass (1~m 40~s) & pass (1~m 29~s) & pass \\
+\code{con-ron} & Independent kernel type-check & pass (4~m 12~s) & pass (3~m 35~s) & pass \\
+\code{lake comparator} (\code{judge}) & Combined multi-kernel + comparison judge & pass (26~m 48~s) & pass (20~m 31~s) & pass \\
+Whole-closure replays & \code{leanchecker --fresh} / \code{lean4lean --fresh} & \multicolumn{2}{c}{project-03: 36~m 58~s / 50~m 2~s (pass)} & pass \\
+\bottomrule
+\end{tabularx}
+\caption{Verification checks for \code{EffectiveMordellProved} (3,648 modules) and \code{EffectiveMordellSharpProvedA} (2,963 modules) \lblCheck{} \cite{SutherlandReadable2026}.}
+\label{tab:checker}
+\end{table}
+
+\subsection{Caveats and Remaining Open Questions}
+
+Four caveats bound what can be concluded from the present analysis:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2.5pt]
+  \item \textbf{Statement fidelity vs.\ kernel soundness} \lblInterp. Accepting the checker reports \cite{SutherlandReadable2026} establishes that Lean's kernel and multiple independent type-checkers accept proofs of \code{EffectiveMordell.Statement}, \code{EffectiveMordell.JointStatement}, and \code{EffectiveMordellSharp.Statement} from the three standard axioms. As Table~\ref{tab:correspondence} documents, closing the remaining distance to MathDB Conjecture~\ref{conj:mathdb} still requires unformalized (though classical) effective algebraic geometry: projecting an arbitrary smooth projective $C \subseteq \mathbb{P}^N_K$ birationally to a plane model while tracking the finite exceptional/infinity locus, and wrapping the closed-form height bound in a computable Northcott enumeration.
+  \item \textbf{Uninspected projects} \lblLean. Our source-level proof-architecture reconstruction reads directly from \code{03-effective-mordell-skolem-ridout} (\code{EffectiveMordell.Statement}, \code{EffectiveMordell.JointStatement}, and \code{EffectiveMordellSharp.Special}), whereas \code{EffectiveMordellSharp.AllDegrees} (\code{06-vojta}) and surrounding statements in projects 02, 08, and 11 were inspected only at the published statement level and through \code{names/renames.tsv}.
+  \item \textbf{Machine-made names in the readable edition} \lblCheck{} \lblLean. As Sutherland's 18 December 2026 notice in \code{README.md} stresses, 111,528 of 323,458 dictionary-named declarations collide across namespaces with declarations whose statements differ in substance (for example, unrelated declarations named \code{RelativeInequalityAt} inside \code{DyadicCycleBound} and \code{AbelianVariety} inside \code{PartitionPaths}). All proof-architecture descriptions in Section~\ref{sec:architecture} are read from declaration types and proof terms rather than identifier names. The same notice mentions \code{lsernau/abc-lean} as a shorter rewriting of the proofs \cite{SutherlandReadable2026}.
+  \item \textbf{Human mathematical digestion of the new method} \lblInterp. Even with kernel verification and statement correspondence in hand, the underlying mathematical proof---bootstrapping an arithmetic Gaussian geometry and Arakelov degree from a dyadic four-cycle lower bound, and driving a level-2 truncated Witt-vector prime-vanishing contradiction against Buium-style $p$-jet polynomials on weighted-homogeneous curves---exists only as hundreds of thousands of lines of machine-generated Lean code. Extracting a self-contained, peer-reviewable human paper proving each layer (especially Layers 1 and 2) remains an open mathematical task.
+\end{enumerate}

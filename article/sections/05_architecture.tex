@@ -1,0 +1,263 @@
+%======================================================================
+\section{Architecture of the Lean Proof in \texorpdfstring{\code{project-03}}{project-03}}
+\label{sec:architecture}
+%======================================================================
+
+We now reconstruct how \lpath{03-effective-mordell-skolem-ridout} proves \lpath{EffectiveMordell.Statement}, \lpath{EffectiveMordell.JointStatement}, and \lpath{EffectiveMordellSharp.Special}, reading directly from the Lean declarations and import graph \lblLean. Every module and line count below is computed directly from the import graph of \lpath{projects/03-effective-mordell-skolem-ridout/src/} (parsing \code{import}, \code{import all}, and \code{public import}), and matches Sutherland's published figures \cite{SutherlandReadable2026} exactly.
+
+\begin{leanbox}[label={box:em-proved}]{Excerpt from \code{[p03]Statements/EffectiveMordellProved.lean}}
+\VerbatimInput[fontsize=\fontsize{6.6}{7.8}\selectfont,breaklines=true,breaksymbolleft={},numbers=left,firstnumber=1]{generated/effective_mordell_proved.lean.inc}
+\end{leanbox}
+
+\subsection{The Headline Structural Finding}
+
+As Listing~\ref{box:em-proved} shows, \code{EffectiveMordellProved.lean} assembles \code{EffectiveMordell.Statement} from two completely separate internal theorems \lblLean:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \lpath{Arithmetic.CurveHeights.plane} (\lpath{P/NumberFieldHouses/EffectiveCurveHeights/Plane.lean}, import closure \textbf{2,961 modules / 379,748 lines}), proving the explicit height bound \decl{Plane}; and
+  \item \lpath{Arithmetic.SmoothCurve.planeGenus} (\lpath{P/PointedCurveHeights/CurvesDiscsAndForms/EffectiveShafarevich.lean}, defined as \decl{andCongrRightTop szpiroCount}), proving \decl{PlaneGenus}.
+\end{itemize}
+Meanwhile, \code{EffectiveMordellSharpProvedA.lean} (import closure \textbf{2,963 modules / 379,894 lines}) imports \code{Plane.lean} and extracts \lpath{Arithmetic.CurveHeights.smoothPlane} and \lpath{Arithmetic.CurveHeights.superelliptic} from \code{Transfer2.lean} (import closure \textbf{2,874 modules / 366,119 lines}) \lblLean.
+
+Crucially, inspecting the 2,961-module closure of \code{Plane.lean} reveals what the proof does \emph{not} use \lblLean:
+\begin{enumerate}[leftmargin=1.5em, itemsep=1.5pt]
+  \item It imports \textbf{zero} modules from \code{EffectiveAbelianVarieties}, \code{FaltingsHeightBounds}, \code{ThetaNullHeights}, \code{VojtaSharpForm}, or \code{PointedCurveHeights}. Thus it does \emph{not} proceed via Faltings--Parshin--Shafarevich, abelian-variety Faltings heights, Vojta--Bombieri approximation on $C \times C$, Lawrence--Venkatesh $p$-adic period maps, or Alp{\"o}ge's earlier modularity/Galois-representation programmes.
+  \item It does \emph{not} invoke an $abc$ theorem plus Belyi maps (Elkies's route). Rather, \code{Plane.lean} shares \textbf{2,838 modules} with \lpath{Statements.EffectiveRidoutProved} (3,003 modules), and \lpath{AbcPolynomialMethod/TowerConstants/UniformPrimeVanishingOfLiftingInputs.lean} proves \lpath{abcStatementAbcInequality} as a \emph{sibling} consequence of the same central prime-vanishing criterion (\lpath{IntegerPrimeVanishingCriterion}) that \code{Plane.lean} invokes directly on curves \lblLean.
+  \item Why does \code{EffectiveMordellProved.lean} have 3,648 modules (687 more than \code{Plane.lean})? Because \code{EffectiveMordellProved.lean} imports \code{EffectiveShafarevich.lean} solely to grab \decl{planeGenus := andCongrRightTop szpiroCount}. That file imports \code{PlaneGenus.lean}, which imports \code{SmallModel.lean} (for the function-field lemma \decl{genusEqG}), and \code{SmallModel.lean} imports \lpath{P/EffectiveLogDerivatives/AckermannBounds/JumpBaseBound.lean} for the unrelated theorem \decl{effectiveShafarevich}. The actual mathematical proof of \decl{planeGenus} rests only on the 126-module (18,654-line) function-field/smooth-curve equivalence in \code{SzpiroCount.lean} plus \decl{genusEqG} \lblLean.
+\end{enumerate}
+
+Figure~\ref{fig:arch} maps the complete six-layer architecture of \code{EffectiveMordellProved} and \code{EffectiveMordellSharpProvedA} \lblLean.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={
+    rectangle, rounded corners=3pt, draw=NavyAccent, fill=BoxBg,
+    text width=13.2cm, align=left, font=\sffamily\scriptsize,
+    inner sep=5pt, line width=0.6pt
+  },
+  smallbox/.style={
+    rectangle, rounded corners=3pt, draw=NavyAccent, fill=BoxBg,
+    text width=6.1cm, align=left, font=\sffamily\scriptsize,
+    inner sep=5pt, line width=0.6pt
+  },
+  sidebox/.style={
+    rectangle, rounded corners=3pt, draw=TagCheck, fill=CodeBg,
+    text width=6.1cm, align=left, font=\sffamily\scriptsize,
+    inner sep=5pt, line width=0.6pt
+  },
+  arr/.style={-{Latex[length=2.2mm,width=1.5mm]}, line width=0.7pt, draw=SlateText}
+]
+
+\node[box] (L1) at (0,0) {\textbf{Layer 1: Combinatorial \& Geometric Foundation} (\lpath{P/Framework/*}, \lpath{Q/WittVectorsAndTensors/*}, \lpath{P/GaussianGeometry*})\\
+\lpath{dyadicCycleLowerBound} $\to$ \lpath{LiouvilleFlatCertificate} $\to$ \lpath{BinaryGaussianModel} $\to$ \lpath{ArithmeticGaussianGeometry} $\to$ \lpath{ArakelovDegree}};
+
+\node[box, anchor=south] (L2) at ([yshift=6.5mm]L1.north) {\textbf{Layer 2: Global Witt-Coordinate Prime-Vanishing Criterion} (\lpath{P/ResidueGeometry/*}, \lpath{P/AbcPolynomialMethod/*}, \lpath{P/EffectiveVojtaInequality/RestrictionOfScalars/*})\\
+\lpath{maxIdentity_45} + \lpath{primeConditionDepCoeff} $\to$ \lpath{maxArithmetic} $\to$ \lpath{cardConditionConstantTuple} (\lpath{IntegerPrimeVanishingCriterion}) $\xrightarrow{\mathrm{Res}_{F/\mathbb{Q}}}$ \lpath{blockSizeInProof} (\lpath{NumberFieldFinrankCondition_11})};
+
+\node[box, anchor=south] (L3) at ([yshift=6.5mm]L2.north) {\textbf{Layer 3: Local Level-2 Witt Jet Construction \& Master Contradiction} (\lpath{P/NumberFieldHouses/HomogeneousProjections/*}, \lpath{P/NumberFieldHouses/EffectiveCurveHeights/*})\\
+Weighted-homogeneous \decl{DataImpl a N G $\alpha$ $\beta$ lam} + large height $h(t)$ $\xrightarrow{\text{hcoefExpPrimePrime}}$ integral 5-tuple $z \in (\OF)^5$;
+Buium-style $p$-jet polynomial (\lpath{lamData}, \lpath{hmonoHR}, \lpath{submoduleMono_2}) + product over $d$ embeddings (\lpath{hdimLeCore}) contradicts \lpath{NumberFieldFinrankCondition_11} $\Longrightarrow$ \lpath{PolyIsHomogeneousCondition} (\lpath{polynomialMvPolynomial_14})};
+
+\node[smallbox, anchor=south west] (L4A) at ([yshift=7mm]L3.north west) {\textbf{Layer 4A: Special Curves} (\code{Transfer2.lean})\\
+\lpath{addGt_27} $\Rightarrow$ \lpath{Superelliptic} ($aN \le m+1$, $k=1$)\\
+\lpath{powGt_11} $\Rightarrow$ \lpath{SmoothPlane} ($a=1$, $k=6$)\\
+$\Longrightarrow$ \lpath{EffectiveMordellSharp.Special} (2,963 mods)};
+
+\node[smallbox, anchor=south east] (L4B) at ([yshift=7mm]L3.north east) {\textbf{Layer 4B: General Plane Models} (+87 mods)\\
+\lpath{exists_planeModel_with_heightTransfer} + Riemann--Hurwitz (\lpath{polynomialMvPolynomial_5}) $\Rightarrow$ \decl{DataImpl (28*$\delta^9$) N} (\lpath{valueAlgebraMap_2})\\
+$\Longrightarrow$ \lpath{Arithmetic.CurveHeights.plane} (2,961 mods)};
+
+\node[sidebox, anchor=south west] (L5A) at ([yshift=7mm]L4A.north west) {\textbf{Parallel Branch: Scheme-Theoretic Genus}\\
+\lpath{SzpiroCount.szpiroCount} (126 mods) + \lpath{genusEqG}\\
+$\xrightarrow{\text{andCongrRightTop}}$ \lpath{Arithmetic.SmoothCurve.planeGenus}\\
+(\decl{HasLargeHeight G $\leftrightarrow$ HasModel G})};
+
+\node[smallbox, anchor=south east, draw=TagInterp, line width=0.9pt] (L5B) at ([yshift=7mm]L4B.north east) {\textbf{Published Target} (\code{EffectiveMordellProved.lean})\\
+\lpath{EffectiveMordell.Statement} $= \decl{Plane} \wedge \decl{PlaneGenus}$\\
+$\xrightarrow{\text{PlaneEffectiveMordellTheory.row}}$ \lpath{JointStatement}\\
+(3,648 imported modules, 470,877 lines)};
+
+\draw[arr] (L1.north) -- (L2.south);
+\draw[arr] (L2.north) -- (L3.south);
+\draw[arr] (L3.north -| L4A.south) -- (L4A.south);
+\draw[arr] (L3.north -| L4B.south) -- (L4B.south);
+\draw[arr] (L4B.north) -- (L5B.south);
+\draw[arr] (L5A.east) -- (L5B.west |- L5A.east);
+
+\end{tikzpicture}
+\caption{Dependency architecture of \code{EffectiveMordellProved} and \code{EffectiveMordellSharpProvedA} reconstructed from \code{03-effective-mordell-skolem-ridout} \lblLean.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Layer 1: From a Dyadic Four-Cycle Lower Bound to Arithmetic Gaussian Geometry and Arakelov Degree}
+\label{subsec:layer1}
+
+At the very bottom of the 3,648-module stack sits an unconditional finite-combinatorial impossibility theorem proved in \code{P/Framework/DyadicCycleBound/} and \code{P/Framework/TensorValuations/DyadicCycleApproximation/} \lblLean:
+\begin{itemize}[leftmargin=1.5em, itemsep=2.5pt]
+  \item \textbf{Dyadic four-cycle lower bound (\decl{DyadicCycleBound.dyadicCycleLowerBound})} \lblLean. Consider the opposite-pair indicator $\mathbf{1}_{x_0 = x_2 \land x_1 = x_3}$ on $(\operatorname{Fin} 2^N)^4$ (\decl{oppositePairIndicator}) and contractions of four-way sign tables (\decl{DyadicFourCycleTable.contract})
+  \[
+  t.\mathrm{contract}(x) \;=\; \frac{1}{2^{t.h}} \sum_{a,b,c,d} t_0(x_0,a,c)\, t_1(x_1,a,d)\, t_2(x_2,b,d)\, t_3(x_3,b,c),
+  \]
+  where $t_i$ takes values in $\{-1, 0, 1\}$ (\code{SignType}) and $a,b \in \operatorname{Fin} 2^p$, $c,d \in \operatorname{Fin} 2^{N-p}$. \decl{DyadicCycleLowerBound} proves that there exist $\delta > 0$ and $C \in \mathbb{N}$ such that for infinitely many $N$, no integer-valued function $Z$ and list of $J \le 2^{\delta N}$ dyadic four-cycle tables satisfy
+  \[
+  \Bigl| 2^{-CN}\,\mathbf{1}_{x_0 = x_2 \land x_1 = x_3} - \sum_{j=1}^J t_j.\mathrm{contract}(x) - Z(x) \Bigr| \;\le\; 2^{-2CN} \qquad \text{for all } x \in (\operatorname{Fin} 2^N)^4.
+  \]
+  \item \textbf{Liouville flat certificate (\decl{DyadicCycleLowerBound.nonempty\_liouvilleFlatCertificate})} \lblLean. From \decl{DyadicCycleLowerBound}, the development constructs a closed family $K$ of positively homogeneous tensor valuations (\decl{Flat}) on the Euclidean plane $\mathbb{R}^2$, containing a pointwise-minimal element $F \in K$ satisfying a Liouville-type lower bound (\decl{LiouvilleFlatCertificate.liouville}) against $S$-adic approximations of tensor powers of integral labelled tensors.
+  \item \textbf{Binary and arithmetic Gaussian geometry} (\lpath{Arithmetic.G.nonempty_binaryGaussianModel} and \lpath{nonempty_arithmeticGaussianGeometry_of_binaryModel}) \lblLean. Realizing the minimal flat $F$ produces a \decl{BinaryGaussianModel}: a mass-$1$ submodule system $M$ over $\mathbb{Q}$ with $L^2$-filtrations $F(x)$ indexed by partition paths, satisfying a bivariate Gaussian chain law, independent rank multiplication, and prime-defect axioms. Passing through mixed-alphabet seeds and power-invariant models constructs an \decl{ArithmeticGaussianGeometry} $A$: a Gaussian geometry over $\mathbb{Q}$ equipped, at every prime $\ell$, with an integral realization into a local CAT(0) lattice system (\code{GeometryPlace}), a global prime-defect inequality (\code{primeDefectBound}) bounded by a log-weight plus entropy functional, and rank-preserving reductions \code{red P} into characteristic-$P$ Gaussian geometries over $\Fbar_P$ for every prime $P$.
+  \item \textbf{Arakelov degree} (\lpath{nonempty_arakelovDegree}) \lblLean. Every \decl{ArithmeticGaussianGeometry} $A$ admits a real-valued \decl{ArakelovDegree} $\deg$ on step-generated subspaces satisfying nonpositivity ($\deg S \le 0$), direct-sum additivity, renaming invariance, a binary-entropy lower bound $-\operatorname{binEntropy}(\operatorname{rank} U) \le \deg U$ on step subspaces, a rational-image inequality for injective integer matrices $g$,
+  \[
+  \deg S + \mathrm{globalImageDefect}(g, S) - \operatorname{rank}(S)\,\log\bigl(\max |g_{ij}|\bigr) - \mathrm{logRowSupportCost}(g) \;\le\; \deg(gS),
+  \]
+  where $\mathrm{globalImageDefect}(g, S) = \sum_\ell (\log \ell)\,\mathrm{localImageDefect}_\ell(g, S)$ and $\mathrm{logRowSupportCost}(g) = \sum_k \log\bigl(1 + \#\{i : g_{ki} \neq 0\}\bigr)$, and a projection/cut inequality (\code{ArakelovDegree.lean}, lines 22--30 and 46--58).
+\end{itemize}
+
+\subsection{Layer 2: The Global Witt-Coordinate Prime-Vanishing Engine}
+\label{subsec:layer2}
+
+Layer 2 converts \decl{ArakelovDegree} into a general Diophantine vanishing machine over truncated Witt vectors $W_n(\Fbar_p)$ (\lpath{Q/WittVectorsAndTensors/} and \lpath{P/AbcPolynomialMethod/WittCoordinatePolynomials/}) \lblLean. For an index type $\iota$ and depth profile $\operatorname{dep} : \iota \to \mathbb{N}$, the ring \decl{idealMvPowerSeries K dep} is the polynomial ring over $K$ in the truncated Witt coordinates $\{x_l^{(j)} : l \in \iota,\; 0 \le j < \operatorname{dep}(l)\}$, graded by the $p$-weighted degree
+\[
+\operatorname{asIdealEqP}(p, \omega, \alpha) \;=\; \sum_{(l,j)} \alpha_{l,j}\, \omega(l)\,\frac{p^{j+1}}{p^{\operatorname{dep}(l)}}
+\]
+(\code{DepRestrictSupport.lean}), which defines degree-bounded subspaces \decl{submoduleDep p dep K $\omega$ $\gamma$}. The algebra map \decl{grpOver p dep K} (\code{GrpOver.lean}) embeds ordinary polynomials $f \in K[X_l]$ via $X_l \mapsto (x_l^{(0)})^{p^{\operatorname{dep}(l)-1}}$ \lblLean.
+
+Starting from \lpath{nonempty_binaryGaussianModel}, \lpath{nonempty_arithmeticGaussianGeometry_of_binaryModel}, and \lpath{nonempty_arakelovDegree}, \lpath{Arithmetic.CurveHeights.maxIdentity_45}, \lpath{maxIdentityArithmetic}, and \lpath{maxArithmetic} (\lpath{P/ResidueGeometry/ResidueBoundAssembly/ArithmeticCurveHeights.lean}) combine the Arakelov degree estimates with graded operator slices and Witt cell geometry (\lpath{AbcPolynomialMethod.primeConditionDepCoeff}) to control weighted vanishing on abstract atom/rule systems (\lpath{FinDecDepRulesData}) \lblLean. Two reductions then produce the arithmetic vanishing theorem actually called by curve heights \lblLean:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2.5pt]
+  \item \textbf{Over $\mathbb{Z}$ (\decl{cardConditionConstantTuple} $\to$ \decl{IntegerPrimeVanishingCriterion})} \lblLean. Given a large scale $J \ge J_0$, an integer tuple $z \in \mathbb{Z}^\iota$ with $\log\max(1,|z_l|) \le \tau_l J$ ($\tau_l \le 1/4$) solving low-degree small-height polynomial relations $\rho_i(z) = 0$, auxiliary coprime positive values $u_{jf}(z)$ with a strict weighted log-height excess $\gamma_j + \frac{1}{k} \le \sum_f g_{jf} \frac{\log|u_{jf}(z)|}{J}$, and a bad-prime integer $M \neq 0$ with $\log|M| \le k J$, there exists a prime $p > k$ with $p \nmid M$ such that \emph{every} truncated Witt-coordinate polynomial in the recursively generated null submodule \decl{null} vanishes at the Witt point $z \in W_p(\Fbar_p)^\iota$.
+  \item \textbf{Restriction of scalars to $\OF$ (\lpath{blockSizeInProof} $\to$ \lpath{NumberFieldFinrankCondition_11})} \lblLean. In \lpath{P/EffectiveVojtaInequality/RestrictionOfScalars/BlockSize2.lean}, expanding coordinates along a $\mathbb{Z}$-basis of $\OF$ upgrades \lpath{IntegerPrimeVanishingCriterion} to any number field $F$ of degree $d$. For $z \in (\OF)^5$ with house bounds $\log\max(1, \overline{|z_l|}) \le \tau_l J$ ($\tau_l \le 1/5$), polynomial relations $\rho_i(z) = 0$ over $\OF$, a norm-height excess
+  \begin{equation}
+  \label{eq:norm-excess}
+  \gamma + \frac{1}{k} \;\le\; g \cdot \frac{\log |N_{F/\mathbb{Q}}(z_0)|}{J},
+  \end{equation}
+  $Q(1 + \log|\Delta_F|) \le J$, and bad-prime integer $M \neq 0$ ($\log|M| \le k J$), there exist a prime $p > k$ with $p \nmid M$ and $d$ ring homomorphisms $\sigma_i : \OF \to W_p(\Fbar_p)$ ($i \in \operatorname{Fin} d$) whose product computes the rational norm $\prod_i \sigma_i(x) = N_{F/\mathbb{Q}}(x)$, such that \emph{every} level-2 Witt polynomial $G \in \decl{null}$ (in $5d$ variables) vanishes at $(\sigma_i(z_l))$ \lblLean.
+\end{enumerate}
+
+\subsection{Layer 3: Weighted-Homogeneous Curves (\decl{DataImpl}) and Level-2 Witt Jets}
+\label{subsec:layer3}
+
+All three curve height theorems proved in \code{project-03}---\decl{Superelliptic}, \decl{SmoothPlane}, and \decl{Plane}---factor through one unified class of weighted-homogeneous plane curves defined in \code{DefsLam.lean} (Listing~\ref{box:data-impl}) \lblLean.
+
+\begin{leanbox}[label={box:data-impl}]{Excerpt from \code{P/NumberFieldHouses/EffectiveCurveHeights/DefsLam.lean}, lines 11--36}
+\VerbatimInput[fontsize=\fontsize{6.6}{7.8}\selectfont,breaklines=true,breaksymbolleft={},numbers=left,firstnumber=11]{generated/data_impl_def.lean.inc}
+\end{leanbox}
+
+In \decl{DataImpl a N G $\alpha$ $\beta$ lam} ($a \ge 1$, $N \ge 2$) \lblLean:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item $G(s; u, v) \in F[u, v][s]$ is monic of degree $N$ in $s$, with the coefficient of $s^i$ homogeneous of degree $a(N - i)$ in $(u, v)$---i.e., $G$ is weighted homogeneous of total weight $aN$ with $\operatorname{wt}(u) = \operatorname{wt}(v) = 1$ and $\operatorname{wt}(s) = a$.
+  \item $G$ is geometrically irreducible over $\overline{F}$.
+  \item $\alpha, \beta \in F$ and $\lambda(u, v) \in F[u, v]$ is homogeneous of degree $a - 1$. Define the two polynomial norms (resultants in $s$) in $F[u, v]$:
+  \[
+  R_1 \;=\; N_{F[u,v][s]/(G)}(\partial_s G), \qquad
+  R_2 \;=\; N_{F[u,v][s]/(G)}\bigl(\alpha\,\partial_u G + \beta\,\partial_v G + \lambda\,\partial_s G\bigr).
+  \]
+  \item The \textbf{ramification/hyperbolicity gap} (\code{DataImpl.R}) requires that every common divisor $h \in F[u, v]$ of $R_1$ and $R_2$ satisfies
+  \begin{equation}
+  \label{eq:data-gap}
+  \deg(h) + 2N \;<\; aN(N - 1).
+  \end{equation}
+\end{itemize}
+
+The master height bound proved in \code{Transfer2.lean} is \decl{PolyIsHomogeneousCondition} (Listing~\ref{box:poly-homog}) \lblLean.
+
+\begin{leanbox}[label={box:poly-homog}]{Excerpt from \code{P/NumberFieldHouses/EffectiveCurveHeights/SmoothPlane.lean}, lines 7--29}
+\VerbatimInput[fontsize=\fontsize{6.6}{7.8}\selectfont,breaklines=true,breaksymbolleft={},numbers=left,firstnumber=7]{generated/poly_is_homogeneous_cond.lean.inc}
+\end{leanbox}
+
+How does \decl{lamZeroLeOne} in \code{Transfer2.lean} prove \decl{PolyIsHomogeneousCondition} by contradiction? Suppose $(s, t) \in F^2$ satisfies $G(s; 1, t) = 0$ and violates the height bound \lblLean:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2.5pt]
+  \item \textbf{Integral preparation and norm excess (\decl{hcoefExpPrimePrime}, \code{HcoefExpPrimePrime.lean})} \lblLean. Clearing denominators and writing $t = z_2 / z_0$, $s = z_1 / z_0^a$ together with a B{\'e}zout relation $m_0 - z_3 z_0 - z_4 z_2 = 0$ produces a $5$-tuple $z = (z_0, z_1, z_2, z_3, z_4) \in (\OF)^5$ solving the two equations \decl{matrixZMod G m0} $= 0$. Setting $J = 10\max(a, d)\,h(t)$ and weight vector $\mathrm{wt}_a = (1, a, 1, 1, 1)$, the houses satisfy $\log\max(1,\overline{|z_l|}) \le \tau \cdot \mathrm{wt}_a(l) \cdot J$, while the denominator norm $N_{F/\mathbb{Q}}(z_0)$ satisfies the strict excess~\eqref{eq:norm-excess} with $\gamma = d \cdot A_{a,N} \cdot \tau$ and $g = A_{a,N} + 1$, where $A_{a,N} = \decl{algebraMapNeZero a N} = 8aN^2(aN+2) + 2a(N-1)$. Simultaneously, it constructs a nonzero integer $M$ with $\log|M| \le k J$ such that for every prime $p > k$ with $p \nmid M$ and every $\sigma : \OF \to W_p(\Fbar_p)$, the mod-$p$ reduction of $G$ retains the gap~\eqref{eq:data-gap} and is unramified at infinity and at $(z_0, z_2)$, with $\sigma(z_0), \sigma(m_0) \not\equiv 0 \pmod{p}$.
+
+  \item \textbf{Global vanishing (\decl{maxInProof\_9}, \code{Transfer2.lean})} \lblLean. Applying \decl{NumberFieldFinrankCondition\_11} (\decl{blockSizeInProof} $\circ$ \decl{cardConditionConstantTuple} $\circ$ \decl{maxArithmetic}) yields a prime $p > k$, $p \nmid M$, and $d$ embeddings $\sigma_i : \OF \to W_p(\Fbar_p)$ such that \emph{every} level-2 Witt polynomial in \decl{null} (in $5d$ variables) vanishes at $(\sigma_i(z_l))$.
+
+  \item \textbf{Local characteristic-$p$ level-2 Witt jet polynomial (\decl{submoduleMono\_2}, \code{ComputableCondition.lean} $\to$ \decl{cardBoundHmonoHR} $\to$ \decl{hmonoHR} + \decl{lamData})} \lblLean. For each $i \in \operatorname{Fin} d$, working over $K = \Fbar_p$ in the level-2 Witt coordinates $(x_j^{(0)}, x_j^{(1)})$ ($j \in \{0,1,2\}$ for $(u, s, v)$), the index-$1$ (second) Witt coordinate of $G(\vec{x})$---analogous to Buium's $p$-derivation $\delta_p$ \cite{Buium1995}---expands as
+  \[
+  \bigl(G(\vec{x})\bigr)^{(1)} \;=\; \sum_{j=0}^{2} \bigl(\partial_j G(\vec{x}^{(0)})\bigr)^p\, x_j^{(1)} + C_0(\vec{x}^{(0)})
+  \]
+  (\code{LamData.lean}, lines 153--155). Introducing the two homogeneous level-2 Witt jet forms
+  \[
+  J_1 \;=\; (x_0^{(0)})^p x_1^{(1)} - a\,(x_1^{(0)})^p x_0^{(1)}, \qquad
+  J_2 \;=\; (x_0^{(0)})^p x_2^{(1)} - (x_2^{(0)})^p x_0^{(1)}
+  \]
+  (\decl{mvPolynomialRangeCast p a} and \decl{LieCastCondition p}, defined in \code{HomogeneousProjections/Lift.lean}, lines 25--27, and applied in \code{LamData.lean}, lines 248--251), the weighted Euler identity in characteristic $p$ (\code{CoeffIsHomogeneousCondition.lean}, \decl{mvPolynomialIdentity\_47}, line 270) gives
+  \[
+  (x_0^{(0)})^p (G(\vec{x}))^{(1)} - (\partial_1 G)^p J_1 - (\partial_2 G)^p J_2 - (x_0^{(0)})^p C_0 \;=\; aN\,x_0^{(1)}\,G(\vec{x}^{(0)})^p.
+  \]
+  Using the ramification degree gap~\eqref{eq:data-gap}, a characteristic-$p$ linear-algebra / Wronskian construction (\decl{hmonoHR} in \code{HmonoHR.lean}) builds polynomials $(q, q_s, q_t)$ whose jet combination $Q = q + q_s J_1 + q_t J_2$ has weighted degree $D$ and satisfies (via \decl{lamData})
+  \[
+  \Delta^p\, Q \;\in\; \Bigl((x_0^{(0)})^{D + k_1},\; G(\vec{x}^{(0)}),\; (G(\vec{x}))^{(1)}\Bigr),
+  \]
+  yet evaluates to a \emph{nonzero} value at the unramified Witt point $\sigma_i(z)$! Clearing the discriminant factor $\Delta$ via the B{\'e}zout coordinates $(z_3, z_4)$ (\decl{hdiffHidealHH}) yields a level-2 Witt polynomial $P_i$ of $\mathrm{wt}_a$-degree $\le A_{a,N}$ lying in the local ideal of $(x_0^{(0)})^{p(A_{a,N}+1)}$ and the level-2 Witt curve equations, with $P_i(\sigma_i(z)) \neq 0$ (\decl{PrimeMvPolynomialCondition\_2}).
+
+  \item \textbf{Product across the $d$ embeddings and contradiction (\decl{hdimLeCore}, \code{EvalWittVector.lean})} \lblLean. Multiplying the $d$ renamed polynomials $\prod_{i=0}^{d-1} \operatorname{rename}_i(P_i)$ produces a single level-2 Witt polynomial in $5d$ variables that belongs to \decl{null} (because the product of $(x_{0,i}^{(0)})^{p(A_{a,N}+1)}$ matches the norm term in \decl{NumberFieldFinrankCondition\_11} and the weights sum to $d \cdot A_{a,N} \cdot \tau$) yet evaluates to $\prod_i P_i(\sigma_i(z)) \neq 0$. This contradicts step~2, closing \decl{lamZeroLeOne} (\code{Transfer2.lean}, lines 36--58) \lblLean.
+\end{enumerate}
+
+\subsection{Layers 4 and 5: Geometric Reductions and Where Every Explicit Constant Comes From}
+\label{subsec:constants}
+
+One of the sharpest checks of our reading is that the Lean source accounts for \emph{every single exponent} in the published statements of \code{EffectiveMordell.lean} and \code{EffectiveMordellSharp.lean} \lblLean:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2.5pt]
+  \item \textbf{Base theorem \decl{PolyIsHomogeneousCondition} (\code{Transfer2.lean})} \lblLean. Set $X = 15 a N d$. Lemma \decl{belowArithmetic} (\code{Transfer2.lean}, lines 60--76) bounds the recursive tower sizes in \decl{maxInProof\_9} by powers of $X$ using \code{BelowInProof X e n} ($n \le X^e$): the multiplicative factor \decl{factorialBlockSize} $\cdot (Q + 1)$ is bounded by $X^{16 \cdot 10^7 d}$, and the additive threshold $J_0$ is bounded by $X^{31 \cdot 10^{14} d}$, proving \decl{polynomialMvPolynomial\_14} (\code{Transfer2.lean}, lines 78--100).
+
+  \item \textbf{Superelliptic curves (\decl{addGt\_27} $\to$ \decl{superelliptic})} \lblLean. Given $s^N = f(t)$ with $f$ squarefree of degree $m \in \{aN, aN-1\}$ and $a(N-1) \ge 3$, \decl{addGt\_27} (\code{AddGt.lean}) homogenizes $f$ to $G(s; u, v) = s^N - u^{aN} f(v/u)$ and picks $j \in \{0, \dots, m\}$ with $f(j) \neq 0$, setting $(\alpha, \beta, \lambda) = (1, j, 0)$. Because $f$ is squarefree and $f(j) \neq 0$, $\gcd(R_1, R_2) = 1$, so $\deg h = 0$ and the gap~\eqref{eq:data-gap} becomes $2N < aN(N-1) \iff 3 \le a(N-1)$---literally \decl{SuperellipticCondition}! Since $aN \le m+1$, the base satisfies $15 a N d \le 15(m+1)d$, and height-transfer overhead $k = 1$ via \decl{transfer} yields exponents $16 \cdot 10^7 d + 2(1) + 2 \le 2 \cdot 10^8 d$ and $31 \cdot 10^{14} d + 1 \le 4 \cdot 10^{15} d$ (\code{Transfer2.lean}, lines 112--138).
+
+  \item \textbf{Smooth plane curves (\decl{powGt\_11} $\to$ \decl{smoothPlane})} \lblLean. Given smooth homogeneous $G \in F[X_0, X_1, X_2]$ of degree $N \ge 4$, \decl{powGt\_11} (\code{PowGt.lean}) applies a small linear change of coordinates to make $G$ monic of degree $N$ in $s$ with $a = 1$, chooses an integer $j \le 2N^3$ giving $(\alpha, \beta, \lambda) = (1, j, j^2)$ with $\deg h = 0$ so~\eqref{eq:data-gap} becomes $2N < N(N-1) \iff N \ge 4$, and bounds height transfer by $100(N+1)^6 \le (15 N d)^6$ ($k = 6$). Plugging $a = 1$ and $k = 6$ into \decl{transfer} gives $16 \cdot 10^7 d + 2(6) + 2 \le 2 \cdot 10^8 d$ and $31 \cdot 10^{14} d + 6 \le 4 \cdot 10^{15} d$ (\code{Transfer2.lean}, lines 140--171).
+
+  \item \textbf{General genus-$g \ge 2$ plane curves (\decl{cardIdentityAevalDistinct} $\to$ \decl{plane})} \lblLean. Given irreducible $G \in K[X_0, X_1]$ of total degree $\le \delta$, coefficient height $\le H$, and \decl{HasLargeHeight (map i G)}, the 87-module reduction in \code{P/NumberFieldHouses/PlaneModels/} and \code{P/SmallPlaneModels/DifferentialsAndResidues/} performs three steps:
+  \begin{itemize}[leftmargin=1.4em, itemsep=1.5pt]
+    \item \decl{exists\_planeModel\_with\_heightTransfer} (\code{PlaneModelHeightTransfer.lean}) clears denominators to an integral model $G_0 \in \OK[X_0, X_1]$ and extracts a finite morphism to $\mathbb{P}^1$ of degree $N \le \delta$ unramified at $\infty$ with height transfer factor $(\delta + 2)^6$.
+    \item \decl{polynomialMvPolynomial\_5} (\code{PolynomialMvPolynomial.lean}) invokes the Riemann--Hurwitz degree identity $R.\mathrm{degree} = 2g - 2 + 2N$ (line 84): since $g \ge 2$, the strictly positive term $2g - 2 \ge 2$ yields enough ramification/differential excess to choose an integer $l \le 2\delta^4$ producing a weighted-homogeneous model \decl{DataImpl (28*$\delta^9$) N G' 0 (-1) ($l \cdot X_0^{28\delta^9 - 1}$)} (\decl{valueAlgebraMap\_2}, \code{ValueAlgebraMap2.lean}) with model height bounded by $(\delta d + 2)^{200}(H + 1)$ ($k = 200$).
+    \item In \code{Plane.lean} (lines 24--34), setting $a = 28 \delta^9$ and $N \le \delta$ gives the base bound
+    \[
+    15 \cdot (28\,\delta^9) \cdot N \cdot d \;\le\; 420\,\delta^{10} d \;\le\; (15\,\delta\, d)^{10},
+    \]
+    which multiplies the exponents of \decl{PolyIsHomogeneousCondition} by $10$:
+    \[
+    10 \cdot (16 \cdot 10^7 d) + 2(200) + 2 \;\le\; 2 \cdot 10^9 d, \qquad
+    10 \cdot (31 \cdot 10^{14} d) + 200 \;\le\; 4 \cdot 10^{16} d.
+    \]
+    This reproduces~\eqref{eq:em-plane-bound} to the last digit \lblLean.
+  \end{itemize}
+
+  \item \textbf{Scheme-theoretic genus bridge (\decl{szpiroCount} $\to$ \decl{planeGenus})} \lblLean. In \lpath{P/PointedCurveHeights/CurvesAndFunctionFields/SzpiroCount.lean} (126 modules), \decl{szpiroCount} constructs the equivalence between algebraic function fields of one variable over a perfect field and smooth proper geometrically integral curves (\decl{SmoothCurve}), matching local rings with discrete valuation rings and showing via \lpath{SmallModel.genusEqG} that the Riemann--Roch genus agrees with $\dim H^0(C, \Omega^1_{C/\Qbar})$. Applying \decl{andCongrRightTop} (\code{PlaneGenus.lean}) proves \lpath{EffectiveMordell.Arithmetic.SmoothCurve.PlaneGenus}, and \lpath{PlaneEffectiveMordellTheory.row} (\code{EffectiveMordellDefinitions.lean}) combines \decl{Plane} and \decl{PlaneGenus} into \decl{JointStatement} \lblLean.
+\end{enumerate}
+
+\paragraph{Note on \code{EffectiveMordellSharp.AllDegrees} (\code{project-06}) \lblLean.}
+Because we did not inspect the internal modules of \code{06-vojta}, our summary of \code{AllDegrees} rests on \code{statements/EffectiveMordellSharp.lean} and \code{names/renames.tsv}. From \code{names/renames.tsv}, the \code{AllDegreesForm} machinery eliminates the exponential $d$-dependence in~\eqref{eq:em-plane-bound} by working directly with Gaussian geometry estimates and weighted-homogenization Witt-vector bounds over number fields of arbitrary degree (producing the error term $\frac{\log|\Delta_K|}{d} + (1 + \log d)^E$), rather than expanding along a $\mathbb{Z}$-basis of $\OF$ into $5d$ variables as \decl{blockSizeInProof} does in \code{project-03} \lblLean{} \lblInterp.
+
+\subsection{Declaration Map from Proof Steps to Lean Source}
+\label{subsec:decl-map}
+
+Table~\ref{tab:decl-map} links every step of the architecture above to its exact file path and declaration in the readable edition \lblLean. Paths inside \code{project-03} are abbreviated with \code{[p03]} for \code{projects/03-effective-mordell-skolem-ridout/src/}.
+
+{\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{13.4cm}@{}}
+\caption{Map from proof steps to Lean declarations in the readable edition \lblLean.}
+\label{tab:decl-map}\\
+\toprule
+\textbf{Proof step} & \textbf{File path :: Declaration} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Proof step} & \textbf{File path :: Declaration} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Dyadic four-cycle lower bound & \lpath{[p03]P/Framework/TensorValuations/DyadicCycleApproximation/DyadicFourCycleTable.lean} :: \lpath{ArithmeticProofFramework.DyadicCycleLowerBound}; \lpath{.../DyadicCycleLowerBound.lean} :: \lpath{ArithmeticProofFramework.DyadicCycleBound.dyadicCycleLowerBound} \\
+Liouville flat certificate & \lpath{[p03]P/Framework/TensorValuations/LabelSpaceGeometry/FlatAndLiouvilleCertificate.lean} :: \lpath{ArithmeticProofFramework.LiouvilleFlatCertificate}; \lpath{.../LiouvilleFlats/NonemptyLiouvilleFlatCertificate.lean} :: \lpath{ArithmeticProofFramework.DyadicCycleLowerBound.nonempty_liouvilleFlatCertificate} \\
+Binary \& arithmetic Gaussian geometry & \lpath{[p03]P/GaussianGeometryExistence/Diophantine/BinaryGaussianModel.lean} :: \lpath{Arithmetic.G.nonempty_binaryGaussianModel}; \lpath{[p03]P/Framework/GaussianModels/StepRankIntegrals/SurjectiveIffValuation.lean} :: \lpath{ArithmeticProofFramework.nonempty_arithmeticGaussianGeometry_of_binaryModel} \\
+Arakelov degree & \lpath{[p03]P/Framework/SubmoduleSystems/LatticeSystemsAndDegrees/ArakelovDegree.lean} :: \lpath{ArithmeticProofFramework.ArakelovDegree}; \lpath{.../NonemptyArakelovDegree.lean} :: \lpath{ArithmeticProofFramework.nonempty_arakelovDegree} \\
+Witt-coordinate rings & \lpath{[p03]P/AbcPolynomialMethod/WittCoordinatePolynomials/DepRestrictSupport.lean} :: \lpath{...WittCoordinatePolynomials.idealMvPowerSeries}, \lpath{submoduleDep}; \lpath{.../DerivativeIdealElimination/GrpOver.lean} :: \lpath{...grpOver} \\
+Global rule-system prime vanishing & \lpath{[p03]P/AbcPolynomialMethod/GradedOperatorSlices/PrimeConditionDepCoeff.lean} :: \lpath{Arithmetic.AbcPolynomialMethod.primeConditionDepCoeff}; \lpath{[p03]P/ResidueGeometry/ResidueBoundAssembly/ArithmeticCurveHeights.lean} :: \lpath{Arithmetic.CurveHeights.maxIdentity_45}, \lpath{maxIdentityArithmetic}, \lpath{maxArithmetic} \\
+Integer \& number-field vanishing criteria & \lpath{[p03]P/AbcPolynomialMethod/SubspaceAuxiliaryPolynomial/RulesDep.lean} :: \lpath{Arithmetic.IntegerPrimeVanishingCriterion}, \lpath{Arithmetic.NumberFieldFinrankCondition_11}; \lpath{[p03]P/NumberFieldHouses/EffectiveCurveHeights/CardConditionConstantTuple.lean} :: \lpath{Arithmetic.EffectiveCurveHeights.cardConditionConstantTuple}; \lpath{[p03]P/EffectiveVojtaInequality/RestrictionOfScalars/BlockSize2.lean} :: \lpath{Arithmetic.blockSizeInProof} \\
+Sibling $abc$ derivation & \lpath{[p03]P/AbcPolynomialMethod/TowerConstants/UniformPrimeVanishingOfLiftingInputs.lean} :: \lpath{Arithmetic.AbcPolynomialMethod.uniformPrimeVanishing_of_lifting_inputs}, \lpath{abcStatementAbcInequality} \\
+Weighted-homogeneous curve class & \lpath{[p03]P/NumberFieldHouses/EffectiveCurveHeights/DefsLam.lean} :: \lpath{Arithmetic.D.SubfieldWittVectorCondition}, \lpath{finrankBound}, \lpath{mvPolynomialLam}, \lpath{DataImpl} \\
+Integral 5-tuple \& norm excess & \lpath{[p03]P/NumberFieldHouses/EffectiveCurveHeights/WittVectorLam.lean} :: \lpath{Arithmetic.D.matrixZMod}, \lpath{algebraMapNeZero}, \lpath{PrimeMvPolynomialCondition_2}; \lpath{.../HcoefExpPrimePrime.lean} :: \lpath{Arithmetic.EffectiveCurveHeights.hcoefExpPrimePrime} \\
+Local level-2 Witt jet polynomial & \lpath{[p03]P/NumberFieldHouses/HomogeneousProjections/Lift.lean} :: \lpath{Arithmetic.D.LieCastCondition}, \lpath{mvPolynomialRangeCast}; \lpath{.../CoeffIsHomogeneousCondition.lean} :: \lpath{mvPolynomialIdentity_47}; \lpath{.../HdiffHidealHH.lean} :: \lpath{hdiffHidealHH}; \lpath{[p03]P/NumberFieldHouses/EffectiveCurveHeights/LamData.lean} :: \lpath{Arithmetic.D.lamData}; \lpath{.../HomogeneousProjections/HmonoHR.lean} :: \lpath{Arithmetic.D.hmonoHR}; \lpath{.../CardBoundHmonoHR.lean} :: \lpath{Arithmetic.D.cardBoundHmonoHR}; \lpath{.../EffectiveCurveHeights/ComputableCondition.lean} :: \lpath{Arithmetic.D.submoduleMono_2} \\
+Norm product over $d$ embeddings & \lpath{[p03]P/NumberFieldHouses/EffectiveCurveHeights/EvalWittVector.lean} :: \lpath{Arithmetic.D.hdimLeCore} \\
+Master height bound \& special curves & \lpath{[p03]P/NumberFieldHouses/EffectiveCurveHeights/SmoothPlane.lean} :: \lpath{Arithmetic.CurveHeights.PolyIsHomogeneousCondition}; \lpath{.../Transfer2.lean} :: \lpath{maxInProof_9}, \lpath{lamZeroLeOne}, \lpath{belowArithmetic}, \lpath{polynomialMvPolynomial_14}, \lpath{transfer}, \lpath{superelliptic}, \lpath{smoothPlane}; \lpath{.../AddGt.lean} :: \lpath{addGt_27}; \lpath{.../PowGt.lean} :: \lpath{powGt_11} \\
+General plane-model reduction & \lpath{[p03]P/NumberFieldHouses/PlaneModels/PlaneModelHeightTransfer.lean} :: \lpath{Arithmetic.PlaneModel.exists_planeModel_with_heightTransfer}; \lpath{[p03]P/SmallPlaneModels/DifferentialsAndResidues/PolynomialMvPolynomial.lean} :: \lpath{Arithmetic.PlaneModel.polynomialMvPolynomial_5}; \lpath{[p03]P/NumberFieldHouses/PlaneModels/ValueAlgebraMap2.lean} :: \lpath{Arithmetic.PlaneModel.valueAlgebraMap_2}; \lpath{.../FinsuppEqAdd.lean} :: \lpath{Arithmetic.SinglePowerCurveHeights.cardIdentityAevalDistinct}; \lpath{.../Plane.lean} :: \lpath{Arithmetic.CurveHeights.plane} \\
+Scheme-theoretic genus bridge & \lpath{[p03]P/PointedCurveHeights/CurvesAndFunctionFields/SzpiroCount.lean} :: \lpath{Arithmetic.SmoothCurve.szpiroCount}; \lpath{.../CurvesDiscsAndForms/SmallModel.lean} :: \lpath{Arithmetic.SmoothCurve.genusEqG}; \lpath{.../PlaneGenus.lean} :: \lpath{Arithmetic.SmoothCurve.andCongrRightTop}; \lpath{.../EffectiveShafarevich.lean} :: \lpath{Arithmetic.SmoothCurve.planeGenus} \\
+Published bridges (\code{project-03}) & \lpath{[p03]Statements/EffectiveMordellDefinitions.lean} :: \lpath{PlaneEffectiveMordellTheory.definitions_agree}, \lpath{model}, \lpath{row}; \lpath{[p03]Statements/EffectiveMordellProved.lean} :: \lpath{EffectiveMordellProof.theoremProved}, \lpath{row}; \lpath{[p03]Statements/EffectiveMordellSharpProvedA.lean} :: \lpath{EffectiveMordellSharpProofA.theoremProved} \\
+\end{longtable}
+}

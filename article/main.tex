@@ -1,0 +1,195 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.80in, headheight=19pt]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{LibertinusSerif-Regular.otf}[
+  BoldFont = LibertinusSerif-Bold.otf,
+  ItalicFont = LibertinusSerif-Italic.otf,
+  BoldItalicFont = LibertinusSerif-BoldItalic.otf
+]
+\setsansfont{LibertinusSans-Regular.otf}[
+  BoldFont = LibertinusSans-Bold.otf,
+  ItalicFont = LibertinusSans-Italic.otf
+]
+\setmonofont{FiraMono-Regular.otf}[
+  Scale = 0.80,
+  BoldFont = FiraMono-Bold.otf
+]
+\setmathfont{STIXTwoMath-Regular.otf}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{fvextra}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,colorlinks=true,linkcolor=NavyAccent,citecolor=NavyAccent,urlcolor=NavyAccent]{hyperref}
+
+% Palette
+\definecolor{NavyAccent}{HTML}{1C4F8F}
+\definecolor{SlateText}{HTML}{2A3642}
+\definecolor{BoxBg}{HTML}{F5F8FC}
+\definecolor{CodeBg}{HTML}{F7F9FB}
+\definecolor{RuleGray}{HTML}{C6D3E1}
+\definecolor{TagClass}{HTML}{2D5A27}
+\definecolor{TagPaper}{HTML}{7A4B00}
+\definecolor{TagLean}{HTML}{1C4F8F}
+\definecolor{TagCheck}{HTML}{5B2C6F}
+\definecolor{TagInterp}{HTML}{8B2635}
+
+% Dedicated math/symbol font face for Unicode Lean glyphs strictly inside VerbatimInput
+\newfontface\leanmathfont[Scale=0.86]{STIXTwoMath-Regular.otf}
+\newcommand{\leanglyph}[1]{{\leanmathfont\symbol{#1}}}
+\newcommand{\bindleanchar}[2]{%
+  \catcode#1=\active
+  \begingroup\lccode`\~=#1\lowercase{\endgroup\def~}{#2}%
+}
+\newcommand{\enableleanunicode}{%
+  \bindleanchar{"0393}{\leanglyph{"0393}}%
+  \bindleanchar{"03A9}{\leanglyph{"03A9}}%
+  \bindleanchar{"03B1}{\leanglyph{"03B1}}%
+  \bindleanchar{"03B2}{\leanglyph{"03B2}}%
+  \bindleanchar{"03B4}{\leanglyph{"03B4}}%
+  \bindleanchar{"03B7}{\leanglyph{"03B7}}%
+  \bindleanchar{"03C3}{\leanglyph{"03C3}}%
+  \bindleanchar{"1D50}{\textsuperscript{\tiny m}}%
+  \bindleanchar{"2022}{\leanglyph{"2022}}%
+  \bindleanchar{"2044}{/}%
+  \bindleanchar{"2070}{\textsuperscript{\tiny 0}}%
+  \bindleanchar{"2080}{\textsubscript{\tiny 0}}%
+  \bindleanchar{"2081}{\textsubscript{\tiny 1}}%
+  \bindleanchar{"2115}{\leanglyph{"2115}}%
+  \bindleanchar{"211A}{\leanglyph{"211A}}%
+  \bindleanchar{"211D}{\leanglyph{"211D}}%
+  \bindleanchar{"2124}{\leanglyph{"2124}}%
+  \bindleanchar{"2192}{\leanglyph{"2192}}%
+  \bindleanchar{"2194}{\leanglyph{"2194}}%
+  \bindleanchar{"2200}{\leanglyph{"2200}}%
+  \bindleanchar{"2203}{\leanglyph{"2203}}%
+  \bindleanchar{"2208}{\leanglyph{"2208}}%
+  \bindleanchar{"2209}{\leanglyph{"2209}}%
+  \bindleanchar{"2211}{\leanglyph{"2211}}%
+  \bindleanchar{"2223}{\leanglyph{"2223}}%
+  \bindleanchar{"2227}{\leanglyph{"2227}}%
+  \bindleanchar{"2228}{\leanglyph{"2228}}%
+  \bindleanchar{"2260}{\leanglyph{"2260}}%
+  \bindleanchar{"2264}{\leanglyph{"2264}}%
+  \bindleanchar{"226B}{\leanglyph{"226B}}%
+  \bindleanchar{"22A4}{\leanglyph{"22A4}}%
+  \bindleanchar{"27E8}{\leanglyph{"27E8}}%
+  \bindleanchar{"27E9}{\leanglyph{"27E9}}%
+  \bindleanchar{"27EE}{\leanglyph{"27EE}}%
+  \bindleanchar{"27EF}{\leanglyph{"27EF}}%
+  \bindleanchar{"27F6}{\leanglyph{"27F6}}%
+  \bindleanchar{"2A05}{\leanglyph{"2A05}}%
+  \bindleanchar{"1D4DE}{\leanglyph{"1D4DE}}%
+}
+\fvset{codes={\enableleanunicode}}
+
+% Epistemic label tags
+\newcommand{\tagbox}[2]{{\sffamily\bfseries\scriptsize\textcolor{#1}{[#2]}}}
+\newcommand{\lblClass}{\tagbox{TagClass}{Classical}}
+\newcommand{\lblPaper}{\tagbox{TagPaper}{Paper claim}}
+\newcommand{\lblLean}{\tagbox{TagLean}{Stated in the Lean source}}
+\newcommand{\lblCheck}{\tagbox{TagCheck}{Reported by the checker}}
+\newcommand{\lblInterp}{\tagbox{TagInterp}{Interpretation}}
+
+% Running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\textcolor{SlateText}{The effective Mordell conjecture}}
+\fancyhead[R]{\footnotesize\sffamily\textcolor{SlateText}{MathDB \#408864}}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+
+% Theorem-like environments
+\theoremstyle{definition}
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem{definition}[conjecture]{Definition}
+\newtheorem{theorem}[conjecture]{Theorem}
+\newtheorem{remark}[conjecture]{Remark}
+
+% Code box for verbatim Lean snippets (auto-numbered for \ref)
+\newtcolorbox[auto counter, number within=section]{leanbox}[2][]{
+  breakable,
+  enhanced,
+  colback=CodeBg,
+  colframe=RuleGray,
+  boxrule=0.5pt,
+  arc=2pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt,
+  fonttitle=\sffamily\bfseries\footnotesize\color{SlateText},
+  colbacktitle=BoxBg,
+  coltitle=SlateText,
+  title={Listing~\thetcbcounter: #2},
+  #1
+}
+
+\newtcolorbox{calloutbox}[1]{
+  breakable,
+  enhanced,
+  colback=BoxBg,
+  colframe=NavyAccent,
+  leftrule=2.5pt, rightrule=0.4pt, toprule=0.4pt, bottomrule=0.4pt,
+  arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\sffamily\bfseries\small\color{NavyAccent},
+  title={#1}
+}
+
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\Fbar}{\overline{\mathbb{F}}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\OF}{\mathcal{O}_F}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\decl}[1]{\texttt{\footnotesize #1}}
+\newcommand{\lpath}[1]{{\footnotesize\nolinkurl{#1}}}
+\setlength{\emergencystretch}{2.0em}
+\setcounter{tocdepth}{1}
+
+\title{\sffamily\bfseries\Large The effective Mordell conjecture\\[4pt]
+\large\mdseries What the Lean statements of Alp{\"o}ge, an anonymous collaborator, and Claude say\\
+and how they are proved}
+\author{\sffamily Yao Xu}
+\date{\sffamily\small Version 1.0, 24 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent On 7 December 2026, Levent Alp{\"o}ge and an anonymous collaborator (working with Claude) announced 41 Lean 4 formal statements in arithmetic geometry and number theory, including explicit height bounds for rational points on curves of genus $g \ge 2$ (\code{EffectiveMordell.lean} and \code{EffectiveMordellSharp.lean}), backed by a 14.58-million-line Lean development released on 12 December 2026 \lblCheck. Independent proof-checker runs reported by Andrew Sutherland accept proofs of all 41 statements from Lean's three standard axioms, while noting that kernel acceptance alone does not settle whether the published formal statements express the intended mathematical conjectures \lblCheck. This article addresses that open question for the effective Mordell conjecture (MathDB \#408864). We (i) situate the conjecture and review prior ineffective, conditional, and special-case methods; (ii) translate every definition and theorem in \code{EffectiveMordell.lean}, \code{EffectiveMordellSharp.lean}, and the surrounding Mordell statements into standard mathematical language, comparing each match and discrepancy against MathDB \#408864; and (iii) reconstruct the proof architecture directly from the 8,042-module Lake project \code{03-effective-mordell-skolem-ridout}. Contrary to earlier conjectural routes via modularity, Faltings--Parshin--Shafarevich, Vojta--Bombieri, or Elkies's $abc$--Belyi reduction, the Lean proof of \code{EffectiveMordell.Plane} applies a level-2 truncated Witt-vector prime-vanishing criterion directly to weighted-homogeneous curve models, bootstrapped from an arithmetic Gaussian geometry and a combinatorial dyadic four-cycle lower bound \lblLean.
+\end{abstract}
+
+\tableofcontents
+\vspace{6pt}
+
+\input{sections/01_opening}
+\input{sections/02_history}
+\input{sections/03_statements}
+\input{sections/04_correspondence}
+\input{sections/05_architecture}
+\input{sections/06_status}
+
+{\small
+\bibliographystyle{alpha}
+\bibliography{refs}
+}
+
+\bigskip
+\noindent\textit{Prepared with the assistance of AI.}
+
+\end{document}

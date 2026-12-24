@@ -1,0 +1,74 @@
+[
+  {
+    "output": "effective_mordell_plane.lean.inc",
+    "source": "statements/EffectiveMordell.lean",
+    "start_line": 10,
+    "end_line": 56,
+    "line_count": 47,
+    "source_sha256": "ce2d991133cb7bb241af7d03752acc94153e3a9bbf44dcb7d242ba00b6bf226a",
+    "description": "EffectiveMordell: absoluteLogHeight, PlaneModel (Place, Genus, HasLargeHeight), CurveHeights.Plane"
+  },
+  {
+    "output": "effective_mordell_smooth.lean.inc",
+    "source": "statements/EffectiveMordell.lean",
+    "start_line": 59,
+    "end_line": 123,
+    "line_count": 65,
+    "source_sha256": "ce2d991133cb7bb241af7d03752acc94153e3a9bbf44dcb7d242ba00b6bf226a",
+    "description": "EffectiveMordell: SmoothCurve, PlaneGenus, Statement, HasModel, JointStatement"
+  },
+  {
+    "output": "effective_mordell_sharp_special.lean.inc",
+    "source": "statements/EffectiveMordellSharp.lean",
+    "start_line": 16,
+    "end_line": 84,
+    "line_count": 69,
+    "source_sha256": "4f9466274fd650396006e1d18a877d755c09e73ea7d721bc511311e0a1590566",
+    "description": "EffectiveMordellSharp: Smooth, SuperellipticCondition, hP, hU, Superelliptic, SmoothPlane"
+  },
+  {
+    "output": "effective_mordell_sharp_alldegrees.lean.inc",
+    "source": "statements/EffectiveMordellSharp.lean",
+    "start_line": 85,
+    "end_line": 126,
+    "line_count": 42,
+    "source_sha256": "4f9466274fd650396006e1d18a877d755c09e73ea7d721bc511311e0a1590566",
+    "description": "EffectiveMordellSharp: Type', fieldTerm, AllDegrees.Mordell, AllDegrees.Siegel, Special, AllDegrees, Statement"
+  },
+  {
+    "output": "mordell_plane_curves_bound.lean.inc",
+    "source": "statements/MordellPlaneCurves.lean",
+    "start_line": 54,
+    "end_line": 72,
+    "line_count": 19,
+    "source_sha256": "c13055d5ae5ec9e3734edc6b80d12c4aab876976b381642a136bb65ffc3b9b47",
+    "description": "MordellPlaneCurves: mordell_height_max_le and Statement"
+  },
+  {
+    "output": "effective_mordell_proved.lean.inc",
+    "source": "projects/03-effective-mordell-skolem-ridout/src/Statements/EffectiveMordellProved.lean",
+    "start_line": 1,
+    "end_line": 27,
+    "line_count": 27,
+    "source_sha256": "38f7376f9da803b7b0f573f180e707c9e22ee8cab5c7c140c270f2136bee6275",
+    "description": "EffectiveMordellProved.lean (project-03 proof bridge)"
+  },
+  {
+    "output": "data_impl_def.lean.inc",
+    "source": "projects/03-effective-mordell-skolem-ridout/src/P/NumberFieldHouses/EffectiveCurveHeights/DefsLam.lean",
+    "start_line": 11,
+    "end_line": 36,
+    "line_count": 26,
+    "source_sha256": "aaa6266a43b8ed55aee9b57ad1c40501c1b7bd11e2122831c963b2bdf2d703ea",
+    "description": "DefsLam.lean: SubfieldWittVectorCondition, finrankBound, mvPolynomialLam, DataImpl"
+  },
+  {
+    "output": "poly_is_homogeneous_cond.lean.inc",
+    "source": "projects/03-effective-mordell-skolem-ridout/src/P/NumberFieldHouses/EffectiveCurveHeights/SmoothPlane.lean",
+    "start_line": 7,
+    "end_line": 29,
+    "line_count": 23,
+    "source_sha256": "7bc96b3fe503306879ce21109069501076cdbf1fae354bf999409fa65ccafc7c",
+    "description": "SmoothPlane.lean: PolyIsHomogeneousCondition, Superelliptic, SmoothPlane, Plane"
+  }
+]

@@ -1,0 +1,53 @@
+%======================================================================
+\section{The Effective Mordell Conjecture: Problem, History, and Approaches}
+\label{sec:history}
+%======================================================================
+
+\subsection{Heights, Finiteness, and the Two Meanings of ``Effective''}
+
+Let $K$ be a number field of degree $d = [K:\mathbb{Q}]$ and discriminant $\Delta_K$. Denote by $M_K$ the set of places of $K$, normalized so that for an archimedean place $v \mid \infty$ of local degree $n_v = [K_v : \mathbb{R}] \in \{1,2\}$ we take the standard absolute value $|x|_v$, and for a non-archimedean place $v \mid \mathfrak{p}$ we set $|x|_v = N(\mathfrak{p})^{-\operatorname{ord}_{\mathfrak{p}}(x)}$ \lblClass. The \emph{absolute logarithmic Weil height} on $\mathbb{P}^N(\Qbar)$ is defined for $P = [x_0 : \dots : x_N] \in \mathbb{P}^N(K)$ by
+\begin{equation}
+\label{eq:weil-height}
+h(P) \;=\; \frac{1}{[K:\mathbb{Q}]} \left( \sum_{v \mid \infty} n_v \log \max_{0 \le i \le N} |x_i|_v \;+\; \sum_{v \nmid \infty} \log \max_{0 \le i \le N} |x_i|_v \right),
+\end{equation}
+which is well defined by the product formula and invariant under finite field extensions \cite{BombieriGubler2006} \lblClass. For a single algebraic number $x \in K$, we write $h(x) = h([1 : x])$. By Northcott's theorem, for every number field $K$, dimension $N$, and real bound $B$, the set $\{P \in \mathbb{P}^N(K) : h(P) \le B\}$ is finite and effectively enumerable from $K$ and $B$ \lblClass.
+
+\begin{conjecture}[Effective Mordell, MathDB \#408864 \cite{MathDB408864}]
+\label{conj:mathdb}
+\lblClass{} Let $K$ be a number field, and let $C \subseteq \mathbb{P}^N_K$ be a smooth, projective, geometrically connected curve of genus $g \ge 2$ given by explicit homogeneous equations. There exists an algorithm that, on input a specification of $K$ (for example, the minimal polynomial of a primitive element) and the defining equations of $C \subseteq \mathbb{P}^N_K$, outputs a real number $B = B(K, C)$ such that
+\[
+h(P) \;\le\; B \qquad \text{for every } P \in C(K).
+\]
+\end{conjecture}
+
+By Northcott's theorem and exact arithmetic in $K$, an algorithm outputting a height bound $B(K, C)$ is equivalent to an algorithm that takes $(K, C)$ and outputs the exact finite set $C(K)$ together with a proof of completeness (the ``algorithmic Mordell'' formulation) \cite{MathDB408864,AlpoegeLawrence2024} \lblClass: given $B$, one enumerates all points in $\mathbb{P}^N(K)$ of height at most $B$ and evaluates the defining equations of $C$; conversely, given the finite set $C(K)$, one outputs $B = \max_{P \in C(K)} h(P)$ (or $0$ if $C(K) = \emptyset$).
+
+MathDB \#408864 also records a stronger \emph{explicit Vojta-shape} formulation \cite{MathDB408864} \lblClass: a bound of the form
+\begin{equation}
+\label{eq:vojta-shape}
+h(P) \;\le\; c_1\, h(C) + c_2 \log |\Delta_K| + c_3,
+\end{equation}
+where $h(C)$ is a height of the coefficients of the defining equations of $C$, and $c_1, c_2, c_3$ depend effectively (or explicitly) only on $g$, $N$, $\deg C$, and $[K:\mathbb{Q}]$. Any computable bound of shape~\eqref{eq:vojta-shape} immediately settles Conjecture~\ref{conj:mathdb} \lblClass.
+
+\subsection{Why the Classical Finiteness Proofs Are Ineffective}
+
+Four distinct proofs of Faltings's theorem ($|C(K)| < \infty$ for $g \ge 2$) exist in the pre-2026 literature; every one loses height effectivity at a specific step \lblClass:
+\begin{enumerate}[leftmargin=1.6em, itemsep=3pt]
+  \item \textbf{Faltings (1983) via Parshin's trick and the Shafarevich conjecture \cite{Parshin1968,Faltings1983}} \lblClass. Parshin constructs a finite-to-one map sending each point $P \in C(K)$ to a curve $C_P$ (a branched cover of $C$ ramified only at $P$) defined over a fixed finite extension $L/K$ with good reduction outside a fixed finite set of places $S$. Taking Jacobians reduces Mordell to the Shafarevich conjecture for $g'$-dimensional abelian varieties over $L$ with good reduction outside $S$. Faltings proves Shafarevich finiteness by combining the Tate conjecture for abelian varieties, Faltings's lemma (determining an $\ell$-adic Galois representation from Frobenius traces at finitely many primes), and finiteness of isogeny classes via the Siegel--Faltings height bound on the moduli space $\mathcal{A}_{g'}$. The height of the points $P$ is lost because the Tate conjecture and finiteness of isomorphism classes inside an isogeny class are proved by non-constructive compactness/finiteness arguments (although isogeny degrees were later bounded effectively by Masser--W{\"u}stholz and Gaudron--R{\'e}mond, no unconditional effective bound was known for the Faltings height of all abelian varieties in a given Shafarevich set).
+  \item \textbf{Vojta (1991) and Bombieri (1990) via Diophantine approximation on $C \times C$ \cite{Vojta1991,Bombieri1990}} \lblClass. Vojta adapts Roth's and Dyson's method to Arakelov intersection theory on $C \times C$, and Bombieri simplifies the proof using the Mordell--Weil theorem and elementary heights. The argument shows that there cannot exist \emph{two} rational points $P_1, P_2 \in C(K)$ of very large N{\'e}ron--Tate height with small angle in $J(K) \otimes \mathbb{R}$ and $h(P_2)/h(P_1)$ sufficiently large. Because the first large point $P_1$ is only assumed to exist by contradiction, the method bounds the \emph{number} of points of large height---giving explicit counts of $\#C(K)$, culminating in Dimitrov--Gao--Habegger's uniform bound depending only on $g$, $[K:\mathbb{Q}]$, and $\operatorname{rank} J(K)$ \cite{DimitrovGaoHabegger2021}---but cannot exclude a single arbitrarily tall point $P_1$ \lblClass.
+  \item \textbf{Lawrence and Venkatesh (2020) via $p$-adic period mappings \cite{LawrenceVenkatesh2020}} \lblClass. Using Kodaira--Parshin families of curves over $C$, Lawrence and Venkatesh show that the Zariski closure of the rational points mapping to a fixed semisimplified Galois representation has bounded $p$-adic period-map fibers, bounding $\#C(K)$ without invoking the Tate conjecture or Faltings heights. The proof relies on monodromy and $p$-adic transcendence of period maps to prove finiteness of fibers, yielding no bound on the archimedean height of $P \in C(K)$ \lblClass.
+\end{enumerate}
+
+\subsection{Prior Effective Cases, Practical Methods, and Alp{\"o}ge's Earlier Papers}
+
+Before December 2026, effectivity was achieved along several partial or conditional avenues:
+\begin{itemize}[leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{Integral points and Baker's method \cite{Siegel1929,Baker1966,BakerCoates1970}} \lblClass. Siegel proved finiteness of $S$-integral points on affine curves of genus $g \ge 1$ (and $g=0$ with at least three points at infinity) ineffectively via Thue--Siegel--Roth. Baker's effective lower bounds for linear forms in logarithms yielded completely explicit height bounds for integral points on Thue equations, hyperelliptic/superelliptic curves, and curves of genus $1$ \cite{BakerCoates1970}, but do not control general rational points on curves of genus $g \ge 2$.
+  \item \textbf{$p$-adic Chabauty methods \cite{Chabauty1941,Coleman1985,Kim2005,BalakrishnanEtAl2019}} \lblClass. When $r = \operatorname{rank} J(K) < g$, Coleman's $p$-adic integration \cite{Coleman1985} turns Chabauty's theorem into an explicit upper bound on $\#C(K)$ and a practical algorithm that often computes $C(K)$. Kim's non-abelian Chabauty \cite{Kim2005} and quadratic Chabauty extend the method to curves with $r \ge g$ (including celebrated modular curves), yet neither method is known to terminate unconditionally for every curve \cite{BalakrishnanEtAl2019}.
+  \item \textbf{Elkies's $abc \implies$ effective Mordell (1991) \cite{Elkies1991}} \lblClass. Using Belyi maps $f : C \to \mathbb{P}^1$ ramified only above $\{0,1,\infty\}$, Elkies proved that an effective uniform $abc$ conjecture over number fields implies effective Mordell (with height bounds of Vojta shape).
+  \item \textbf{Curves with enough automorphisms (2025) \cite{GarciaFritzPasten2025}} \lblClass. Garcia-Fritz and Pasten proved explicit N{\'e}ron--Tate height bounds for rational points on curves admitting sufficiently large automorphism groups relative to the Mordell--Weil rank of the Jacobian.
+  \item \textbf{Alp{\"o}ge's modularity route \cite{Alpoege2021Modularity}} \lblPaper. In \emph{Modularity and effective Mordell I} (December 2021), Alp{\"o}ge proved an unconditional effective Shafarevich theorem for $g$-dimensional abelian varieties of $\mathrm{GL}_2$-type over any odd-degree totally real number field $K$ with good reduction outside $S$ (Theorem~1.1, p.~2), using potential modularity theorems rather than full Serre-type modularity (Section~1.2, p.~4) together with Faltings's lemma (Lemma~3.1, p.~5) and Gaudron--R{\'e}mond isogeny estimates (Theorem~3.3, p.~6). As a consequence, he obtained a finite-time algorithm and equivalent computable height bound for $C(K)$ whenever $K/\mathbb{Q}$ is totally real of odd degree and $C/K$ admits a nonconstant map (over an odd-degree totally real extension) to a Hilbert modular variety (Definition~1.2, p.~2; Corollaries~1.3 and~1.4, p.~3), including the explicit family $C_a : x^6 + 4y^3 = a^2$ ($a \in K^\times$) (Theorems~1.5 and~1.6, p.~3).
+  \item \textbf{Alp{\"o}ge--Lawrence's conditional Turing machine \cite{AlpoegeLawrence2024}} \lblPaper. In \emph{Conditional Algorithmic Mordell} (August 2024), Alp{\"o}ge and Lawrence formulated a Galois-representation characterization of abelian varieties (Conjecture~2.1, p.~7) and proved that it follows from the Hodge, Tate, and Fontaine--Mazur conjectures (Theorem~1.1, p.~3). They constructed explicit Turing machines $T_{\mathrm{Shafarevich}}$ (Theorem~1.2, p.~3) and $T_{\mathrm{Mordell}}$ (Theorem~1.3, p.~4; Section~3, p.~9; byte-level computability in Section~5, p.~14) that output the complete list of polarized abelian varieties or $C(K)$ upon halting, and always halt assuming Conjecture~2.1 (Corollary~1.4, p.~4), together with a conditional machine $T_{\mathrm{Hilbert}}$ for plane curves over rings and fields (Theorem~1.5, p.~4).
+\end{itemize}
+
+A natural guess upon hearing of Alp{\"o}ge's December 2026 Lean announcement might be that the Lean proof makes one of these prior approaches---Elkies's $abc$--Belyi reduction, Faltings--Parshin--Shafarevich, or Alp{\"o}ge's Galois-representation / modularity programme---unconditional. As Section~\ref{sec:architecture} demonstrates from the Lean source, \code{EffectiveMordellProved} takes a completely different route \lblLean.
