@@ -3,20 +3,22 @@
 \label{sec:statements}
 %======================================================================
 
-The 7 December 2026 release \cite{AlpoegeStatements2026} contains 41 standalone files under \code{statements/*.lean}, each depending only on Mathlib (\code{d13f23b7}) and defining a target proposition \code{Statement : Prop} (plus, for \code{EffectiveMordell.lean}, \code{JointStatement : Prop}) \lblLean. We inspect the two flagship effective Mordell files---{\code{EffectiveMordell.lean}} and {\code{EffectiveMordellSharp.lean}}---and summarize the closely related Mordell and Diophantine statements in the release.
+The 7 December 2026 release \cite{AlpoegeStatements2026} contains 41 standalone files under \code{statements/*.lean}, each depending only on Mathlib (\code{d13f23b7}) and defining a target proposition \code{Statement : Prop} (plus, for \code{EffectiveMordell.lean}, \code{JointStatement : Prop}). We go through the two main effective Mordell files, \code{EffectiveMordell.lean} and \code{EffectiveMordellSharp.lean}, and summarize the closely related Mordell and Diophantine statements in the release. The definitions and theorems below are read from the Lean files themselves; the remarks on what they mean in standard terms are ours.
 
 \subsection{The Primary Statement: \code{statements/EffectiveMordell.lean}}
 \label{subsec:em-statement}
 
-The file \code{statements/EffectiveMordell.lean} (123 lines) defines two propositions, \code{Statement} and \code{JointStatement}, both proved in \code{project-03} (\code{Statements/EffectiveMordellProved.lean}) \lblLean{} \lblCheck. Listings~\ref{box:em-plane} and~\ref{box:em-smooth} reproduce the complete mathematical content of \code{statements/EffectiveMordell.lean}.
+The file \code{statements/EffectiveMordell.lean} (123 lines) defines two propositions, \code{Statement} and \code{JointStatement}. Sutherland's pages list both as proved in \code{project-03} (\code{Statements/EffectiveMordellProved.lean}) \cite{SutherlandReadable2026}. Listings~\ref{box:em-plane} and~\ref{box:em-smooth} reproduce the complete mathematical content of \code{statements/EffectiveMordell.lean}.
 
 \begin{leanbox}[label={box:em-plane}]{Excerpt from \code{statements/EffectiveMordell.lean}, lines 10--56}
 \VerbatimInput[fontsize=\fontsize{6.6}{7.8}\selectfont,breaklines=true,breaksymbolleft={},numbers=left,firstnumber=10]{generated/effective_mordell_plane.lean.inc}
 \end{leanbox}
 
-We translate each definition in lines 10--56 into standard mathematical notation \lblLean:
+The main difficulty in stating the theorem is the genus. A plane curve $G(x,y)=0$ may have singularities, and the genus that matters is that of the smooth curve obtained by resolving them. The bound is stated without constructing that smooth curve. In our reading the idea is to work with the function field instead, which does not change when singularities are resolved. The points of the smooth curve are recovered as the \emph{places} of the field, that is, as the ways of measuring the order of vanishing of a function. The genus is then found by counting: if poles are allowed up to a total order $n$, the functions form a space of dimension $n + 1 - g$ once $n$ is large, so the genus is the amount by which the count falls short of $n+1$.
+
+We translate each definition in lines 10--56 into standard mathematical notation:
 \begin{enumerate}[leftmargin=1.5em, itemsep=2.5pt]
-  \item \textbf{Height (\decl{AbcStatement.absoluteLogHeight}, line 14)} \lblLean. For a number field $F$ and $x \in F$,
+  \item \textbf{Height (\decl{AbcStatement.absoluteLogHeight}, line 14)}. For a number field $F$ and $x \in F$,
   \[
   \operatorname{absoluteLogHeight}(x) \;=\; \frac{\operatorname{logHeight}_1(x)}{[F:\mathbb{Q}]}.
   \]
@@ -24,43 +26,43 @@ We translate each definition in lines 10--56 into standard mathematical notation
   \[
   [K:\mathbb{Q}] \cdot \operatorname{absoluteLogHeight}(x) \;=\; \sum_{v \mid \infty} n_v \log \max(1, |x|_v) + \log N(B)
   \]
-  for $x = a/b \in K$ with $a, b \in \OK$ and denominator ideal $B = (b)(a,b)^{-1}$. Hence \decl{absoluteLogHeight} is the exact standard absolute logarithmic Weil height $h(x)$ of~\eqref{eq:weil-height} \lblLean.
+  for $x = a/b \in K$ with $a, b \in \OK$ and denominator ideal $B = (b)(a,b)^{-1}$. Hence \decl{absoluteLogHeight} is the exact standard absolute logarithmic Weil height $h(x)$ of~\eqref{eq:weil-height}.
 
-  \item \textbf{Places of a function field (\decl{Arithmetic.PlaneModel.Place}, line 28)} \lblLean. Let $\Qbar = \code{AlgebraicClosure }\mathbb{Q}$. For a field extension $\Omega / \Qbar$, a \emph{place} of $\Omega$ is a surjective multiplicative valuation $v : \Omega \to \mathbb{Z}^{m0} = \{0\} \cup \exp(\mathbb{Z})$ that equals $1$ on $\Qbar^\times$. In Mathlib's convention (as used in \decl{SmallModel.genusEqG} and in \code{EffectiveMordellSharp.lean}, line 93), $v(f) = \exp(-\operatorname{ord}_v(f))$, so $v(f) \le 1 \iff \operatorname{ord}_v(f) \ge 0$ (regular at $v$) and $v(f) > 1 \iff \operatorname{ord}_v(f) < 0$ (pole at $v$) \lblLean.
+  \item \textbf{Places of a function field (\decl{Arithmetic.PlaneModel.Place}, line 28)}. Let $\Qbar = \code{AlgebraicClosure }\mathbb{Q}$. For a field extension $\Omega / \Qbar$, a \emph{place} of $\Omega$ is a surjective multiplicative valuation $v : \Omega \to \mathbb{Z}^{m0} = \{0\} \cup \exp(\mathbb{Z})$ that equals $1$ on $\Qbar^\times$. In Mathlib's convention (as used in \decl{SmallModel.genusEqG} and in \code{EffectiveMordellSharp.lean}, line 93), $v(f) = \exp(-\operatorname{ord}_v(f))$, so $v(f) \le 1 \iff \operatorname{ord}_v(f) \ge 0$ (regular at $v$) and $v(f) > 1 \iff \operatorname{ord}_v(f) < 0$ (pole at $v$).
 
-  \item \textbf{Asymptotic Riemann--Roch genus (\decl{Arithmetic.PlaneModel.Genus}, lines 30--31)} \lblLean. For a divisor $D : \operatorname{Place}(\Omega) \to_0 \mathbb{Z}$ of finite support, its degree is $\deg D = \sum_v D(v) \in \mathbb{Z}$ (\code{D.degree}), and the condition $\forall v,\, v(f) \le \exp(D(v))$ is $\operatorname{ord}_v(f) + D(v) \ge 0$, which defines the Riemann--Roch space $L(D) \subseteq \Omega$. Taking \code{Submodule.span} over $\Qbar$ wraps $L(D)$ as a $\Qbar$-subspace. The predicate \decl{Genus $\Omega$ g} asserts that there exists $N \in \mathbb{Z}$ such that for every divisor $D$ with $\deg D \ge N$,
+  \item \textbf{Asymptotic Riemann--Roch genus (\decl{Arithmetic.PlaneModel.Genus}, lines 30--31)}. For a divisor $D : \operatorname{Place}(\Omega) \to_0 \mathbb{Z}$ of finite support, its degree is $\deg D = \sum_v D(v) \in \mathbb{Z}$ (\code{D.degree}), and the condition $\forall v,\, v(f) \le \exp(D(v))$ is $\operatorname{ord}_v(f) + D(v) \ge 0$, which defines the Riemann--Roch space $L(D) \subseteq \Omega$. Taking \code{Submodule.span} over $\Qbar$ wraps $L(D)$ as a $\Qbar$-subspace. The predicate \decl{Genus $\Omega$ g} asserts that there exists $N \in \mathbb{Z}$ such that for every divisor $D$ with $\deg D \ge N$,
   \[
   \dim_{\Qbar} L(D) + g \;=\; \deg D + 1.
   \]
-  Over $\Qbar$, once $\Omega/\Qbar$ is a finitely generated extension of transcendence degree $1$, $\operatorname{Place}(\Omega)$ is infinite (so $\deg D$ takes arbitrarily large values, preventing vacuity and ruling out infinite-dimensional $L(D)$ where Lean's \code{finrank} would return $0$), and by Riemann--Roch this identity holds for all $\deg D > 2g - 2$ if and only if $g$ is the genus of $\Omega$ \lblClass{} \lblInterp.
+  In our reading this is the usual genus. Once $\Omega/\Qbar$ is a finitely generated extension of transcendence degree $1$, $\operatorname{Place}(\Omega)$ is infinite, so $\deg D$ takes arbitrarily large values; the condition is then not vacuous, and it rules out an infinite-dimensional $L(D)$, for which Lean's \code{finrank} would return $0$. By Riemann--Roch the identity holds for all $\deg D > 2g - 2$ if and only if $g$ is the genus of $\Omega$.
 
-  \item \textbf{Curve-of-genus-$\ge 2$ predicate (\decl{Arithmetic.PlaneModel.HasLargeHeight}, lines 34--36)} \lblLean. \emph{Caveat on the name:} despite its identifier, \decl{HasLargeHeight} imposes \emph{no height condition whatsoever}. For $G \in \Qbar[X_0, X_1]$, \decl{HasLargeHeight G} states that $G$ is irreducible in $\Qbar[X_0, X_1]$ and there exist a field extension $\Omega / \Qbar$ (in universe \code{Type 0}), elements $x, y \in \Omega$, and an integer $g \ge 2$ such that $x$ is transcendental over $\Qbar$, $\Omega = \Qbar(x, y)$, $G(x, y) = 0$, and \decl{Genus $\Omega$ g} holds. In standard terms, $G$ is geometrically irreducible and the normalization of the affine plane curve $V(G) \subseteq \mathbb{A}^2_{\Qbar}$ has genus $g \ge 2$ \lblInterp.
+  \item \textbf{Curve-of-genus-$\ge 2$ predicate (\decl{Arithmetic.PlaneModel.HasLargeHeight}, lines 34--36)}. The name is misleading: \decl{HasLargeHeight} imposes no height condition. For $G \in \Qbar[X_0, X_1]$, \decl{HasLargeHeight G} states that $G$ is irreducible in $\Qbar[X_0, X_1]$ and there exist a field extension $\Omega / \Qbar$ (in universe \code{Type 0}), elements $x, y \in \Omega$, and an integer $g \ge 2$ such that $x$ is transcendental over $\Qbar$, $\Omega = \Qbar(x, y)$, $G(x, y) = 0$, and \decl{Genus $\Omega$ g} holds. In standard terms, as we read it, $G$ is geometrically irreducible and the normalization of the affine plane curve $V(G) \subseteq \mathbb{A}^2_{\Qbar}$ has genus $g \ge 2$.
 
-  \item \textbf{Main plane-curve height bound (\decl{Arithmetic.CurveHeights.Plane}, lines 47--54)} \lblLean. For every $d, \delta \in \mathbb{N}$, every number field $K$ (in \code{Type 0}) with $[K:\mathbb{Q}] = d$, every ring embedding $i : K \hookrightarrow \Qbar$, every bivariate polynomial $G \in K[X_0, X_1]$ of total degree $\le \delta$ whose image $i(G) \in \Qbar[X_0, X_1]$ satisfies \decl{HasLargeHeight}, and every real number $H$ bounding the coefficient heights $\max_{\mathbf{m}} h(G_{\mathbf{m}}) \le H$, every affine point $P = (P_0, P_1) \in K^2$ with $G(P_0, P_1) = 0$ satisfies, for $j \in \{0, 1\}$,
+  \item \textbf{Main plane-curve height bound (\decl{Arithmetic.CurveHeights.Plane}, lines 47--54)}. For every $d, \delta \in \mathbb{N}$, every number field $K$ (in \code{Type 0}) with $[K:\mathbb{Q}] = d$, every ring embedding $i : K \hookrightarrow \Qbar$, every bivariate polynomial $G \in K[X_0, X_1]$ of total degree $\le \delta$ whose image $i(G) \in \Qbar[X_0, X_1]$ satisfies \decl{HasLargeHeight}, and every real number $H$ bounding the coefficient heights $\max_{\mathbf{m}} h(G_{\mathbf{m}}) \le H$, every affine point $P = (P_0, P_1) \in K^2$ with $G(P_0, P_1) = 0$ satisfies, for $j \in \{0, 1\}$,
   \begin{equation}
   \label{eq:em-plane-bound}
   h(P_j) \;\le\; (15\,\delta\, d)^{2 \cdot 10^9 d}\,\bigl(1 + H + \log |\Delta_K|\bigr) \;+\; (15\,\delta\, d)^{4 \cdot 10^{16} d}.
   \end{equation}
 \end{enumerate}
 
-The second half of \code{statements/EffectiveMordell.lean} removes any reliance on the valuation-theoretic encoding \decl{Genus} by proving its equivalence with the standard scheme-theoretic notion of a smooth projective curve and its geometric genus $\dim H^0(C, \Omega^1_{C/\Qbar})$ \lblLean.
+The second half of \code{statements/EffectiveMordell.lean} removes any reliance on the valuation-theoretic encoding \decl{Genus} by proving its equivalence with the standard scheme-theoretic notion of a smooth projective curve and its geometric genus $\dim H^0(C, \Omega^1_{C/\Qbar})$.
 
 \begin{leanbox}[label={box:em-smooth}]{Excerpt from \code{statements/EffectiveMordell.lean}, lines 59--123}
 \VerbatimInput[fontsize=\fontsize{6.6}{7.8}\selectfont,breaklines=true,breaksymbolleft={},numbers=left,firstnumber=59]{generated/effective_mordell_smooth.lean.inc}
 \end{leanbox}
 
-In lines 59--123 \lblLean:
+In lines 59--123:
 \begin{itemize}[leftmargin=1.5em, itemsep=2.5pt]
   \item \decl{Arithmetic.SmoothCurve F} packages a scheme $X$ (in \code{Scheme.\{0\}}) with a structural morphism $X \to \Spec F$ that is smooth of relative dimension $1$, proper, and geometrically integral. Its function field is $K(X) = \code{C.field}$, with local rings $\mathcal{O}_{X,x} \subset K(X)$ (\decl{localRing x}).
-  \item \decl{C.forms} is the intersection $\bigcap_{x \in X} \Omega^1_{\mathcal{O}_{X,x}/F}$ inside $\Omega^1_{K(X)/F}$, where \decl{formsOn F (localRing x)} is the $F$-span of $\{c\,du : c, u \in \mathcal{O}_{X,x}\}$. Over a field $F$ of characteristic $0$, each stalk $\mathcal{O}_{X,x}$ at a closed point is a discrete valuation ring with uniformizer $t_x$ and $\Omega^1_{\mathcal{O}_{X,x}/F} = \mathcal{O}_{X,x}\,dt_x$, so \decl{C.forms} is the global space $H^0(X, \Omega^1_{X/F})$ of regular K{\"a}hler $1$-forms and \decl{C.genus} $= \dim_F H^0(X, \Omega^1_{X/F})$ is the geometric genus \lblClass{} \lblInterp.
-  \item \decl{Arithmetic.SmoothCurve.PlaneGenus} asserts that for every $G \in \Qbar[X_0, X_1]$, \decl{HasLargeHeight G} holds if and only if \decl{HasModel G} holds: $G$ is irreducible and there exists a smooth proper geometrically integral curve $C/\Qbar$ of genus $g(C) \ge 2$ whose function field is generated over $\Qbar$ by $x, y$ with $x$ transcendental and $G(x, y) = 0$ \lblLean.
-  \item \decl{EffectiveMordell.Statement} is the conjunction \decl{Plane $\wedge$ PlaneGenus}; \decl{EffectiveMordell.JointStatement} substitutes \decl{HasModel} directly for \decl{HasLargeHeight} in~\eqref{eq:em-plane-bound} \lblLean.
+  \item \decl{C.forms} is the intersection $\bigcap_{x \in X} \Omega^1_{\mathcal{O}_{X,x}/F}$ inside $\Omega^1_{K(X)/F}$, where \decl{formsOn F (localRing x)} is the $F$-span of $\{c\,du : c, u \in \mathcal{O}_{X,x}\}$. Over a field $F$ of characteristic $0$, each stalk $\mathcal{O}_{X,x}$ at a closed point is a discrete valuation ring with uniformizer $t_x$ and $\Omega^1_{\mathcal{O}_{X,x}/F} = \mathcal{O}_{X,x}\,dt_x$, so \decl{C.forms} is the global space $H^0(X, \Omega^1_{X/F})$ of regular K{\"a}hler $1$-forms and \decl{C.genus} $= \dim_F H^0(X, \Omega^1_{X/F})$ is the geometric genus.
+  \item \decl{Arithmetic.SmoothCurve.PlaneGenus} asserts that for every $G \in \Qbar[X_0, X_1]$, \decl{HasLargeHeight G} holds if and only if \decl{HasModel G} holds: $G$ is irreducible and there exists a smooth proper geometrically integral curve $C/\Qbar$ of genus $g(C) \ge 2$ whose function field is generated over $\Qbar$ by $x, y$ with $x$ transcendental and $G(x, y) = 0$.
+  \item \decl{EffectiveMordell.Statement} is the conjunction \decl{Plane $\wedge$ PlaneGenus}; \decl{EffectiveMordell.JointStatement} substitutes \decl{HasModel} directly for \decl{HasLargeHeight} in~\eqref{eq:em-plane-bound}.
 \end{itemize}
 
 \subsection{The Sharper and Uniform Variants: \code{statements/EffectiveMordellSharp.lean}}
 \label{subsec:ems-statement}
 
-The file \code{statements/EffectiveMordellSharp.lean} (126 lines) splits into two parts proved in different projects: \decl{Special} (proved in \code{project-03}, \code{EffectiveMordellSharpProvedA.lean}) and \decl{AllDegrees} (proved in \code{project-06}, \code{EffectiveMordellSharpProvedB.lean}) \lblLean{} \lblCheck.
+The file \code{statements/EffectiveMordellSharp.lean} (126 lines) splits into two parts. Sutherland's pages list them as proved in different projects: \decl{Special} in \code{project-03} (\code{EffectiveMordellSharpProvedA.lean}) and \decl{AllDegrees} in \code{project-06} (\code{EffectiveMordellSharpProvedB.lean}) \cite{SutherlandReadable2026}.
 
 \begin{leanbox}[label={box:ems-special}]{Excerpt from \code{statements/EffectiveMordellSharp.lean}, lines 16--84}
 \VerbatimInput[fontsize=\fontsize{6.6}{7.8}\selectfont,breaklines=true,breaksymbolleft={},numbers=left,firstnumber=16]{generated/effective_mordell_sharp_special.lean.inc}
@@ -70,28 +72,28 @@ The file \code{statements/EffectiveMordellSharp.lean} (126 lines) splits into tw
 \VerbatimInput[fontsize=\fontsize{6.6}{7.8}\selectfont,breaklines=true,breaksymbolleft={},numbers=left,firstnumber=85]{generated/effective_mordell_sharp_alldegrees.lean.inc}
 \end{leanbox}
 
-In mathematical terms, \code{EffectiveMordellSharp.lean} states four height inequalities \lblLean:
+In mathematical terms, \code{EffectiveMordellSharp.lean} states four height inequalities:
 \begin{enumerate}[leftmargin=1.5em, itemsep=2.5pt]
-  \item \textbf{Smooth plane curves (\decl{CurveHeights.SmoothPlane}, \code{project-03})} \lblLean. Let $N \ge 4$ and let $G \in F[X_0, X_1, X_2]$ be homogeneous of degree $N$ over a number field $F$ of degree $d$ satisfying \decl{Smooth N G}: for every $P \in \overline{F}^3 \setminus \{0\}$, some partial derivative $\partial_i G(P)$ is nonzero. Because $\operatorname{char} F = 0$ and $N \ge 4$, Euler's identity $N \cdot G(P) = \sum_{i=0}^2 P_i \partial_i G(P)$ implies that \decl{Smooth N G} is logically equivalent to the standard smoothness condition (quantifying only over $P \neq 0$ with $G(P) = 0$) \lblClass{} \lblInterp. Then for every $P \in F^3$ with $G(P) = 0$ and every $i, j \in \{0,1,2\}$ with $P_i \neq 0$,
+  \item \textbf{Smooth plane curves (\decl{CurveHeights.SmoothPlane}, \code{project-03})}. Let $N \ge 4$ and let $G \in F[X_0, X_1, X_2]$ be homogeneous of degree $N$ over a number field $F$ of degree $d$ satisfying \decl{Smooth N G}: for every $P \in \overline{F}^3 \setminus \{0\}$, some partial derivative $\partial_i G(P)$ is nonzero. Because $\operatorname{char} F = 0$ and $N \ge 4$, Euler's identity $N \cdot G(P) = \sum_{i=0}^2 P_i \partial_i G(P)$ implies that \decl{Smooth N G} is logically equivalent to the standard smoothness condition (quantifying only over $P \neq 0$ with $G(P) = 0$). The file states that for every $P \in F^3$ with $G(P) = 0$ and every $i, j \in \{0,1,2\}$ with $P_i \neq 0$,
   \[
   h(P_j / P_i) \;\le\; (15 N d)^{2 \cdot 10^8 d}\,\bigl(1 + h_P(G) + \log |\Delta_F|\bigr) + (15 N d)^{4 \cdot 10^{15} d},
   \]
-  where $h_P(G) = \sum_{\mathbf{m} \in \operatorname{supp} G} h(G_{\mathbf{m}})$. Here the bound covers all three projective charts of $\mathbb{P}^2(F)$ (hence all projective points $P \in C(F)$), and every smooth plane curve of degree $N \ge 4$ has genus $(N-1)(N-2)/2 \ge 3$ \lblInterp.
+  where $h_P(G) = \sum_{\mathbf{m} \in \operatorname{supp} G} h(G_{\mathbf{m}})$. The bound covers all three projective charts of $\mathbb{P}^2(F)$ (hence all projective points $P \in C(F)$), and every smooth plane curve of degree $N \ge 4$ has genus $(N-1)(N-2)/2 \ge 3$.
 
-  \item \textbf{Superelliptic curves (\decl{CurveHeights.Superelliptic}, \code{project-03})} \lblLean. Let $N \ge 2$ and $m \in \mathbb{N}$ satisfy \decl{SuperellipticCondition N m}: there exists $a \in \mathbb{N}$ with $a(N-1) \ge 3$ and $m \in \{aN, aN - 1\}$. For every squarefree $f \in F[t]$ of degree $m$ over a number field $F$ of degree $d$ and every $(s, t) \in F^2$ with $s^N = f(t)$,
+  \item \textbf{Superelliptic curves (\decl{CurveHeights.Superelliptic}, \code{project-03})}. Let $N \ge 2$ and $m \in \mathbb{N}$ satisfy \decl{SuperellipticCondition N m}: there exists $a \in \mathbb{N}$ with $a(N-1) \ge 3$ and $m \in \{aN, aN - 1\}$. For every squarefree $f \in F[t]$ of degree $m$ over a number field $F$ of degree $d$ and every $(s, t) \in F^2$ with $s^N = f(t)$,
   \[
   h(t) \;\le\; \bigl(15(m+1)d\bigr)^{2 \cdot 10^8 d}\,\bigl(1 + h_U(f) + \log |\Delta_F|\bigr) + \bigl(15(m+1)d\bigr)^{4 \cdot 10^{15} d},
   \]
-  where $h_U(f) = \sum_{i \in \operatorname{supp} f} h(f_i)$. Two narrowings appear here \lblInterp: (a) for $N = 2$ the condition $a \ge 3$ covers every hyperelliptic curve of genus $\ge 2$ ($m \ge 5$), but for $N \ge 3$ the restriction $m \in \{aN, aN - 1\}$ excludes degrees $m \not\equiv 0, -1 \pmod N$, such as genus-$3$ Picard curves $s^3 = f(t)$ with $\deg f = 4$; (b) only $h(t)$ is bounded directly (though $h(s) = \frac{1}{N} h(f(t))$ is bounded immediately in terms of $h(t)$ and $h_U(f)$).
+  where $h_U(f) = \sum_{i \in \operatorname{supp} f} h(f_i)$. The statement is narrower than one might expect in two ways: (a) for $N = 2$ the condition $a \ge 3$ covers every hyperelliptic curve of genus $\ge 2$ ($m \ge 5$), but for $N \ge 3$ the restriction $m \in \{aN, aN - 1\}$ excludes degrees $m \not\equiv 0, -1 \pmod N$, such as genus-$3$ Picard curves $s^3 = f(t)$ with $\deg f = 4$; (b) only $h(t)$ is bounded directly (though $h(s) = \frac{1}{N} h(f(t))$ is bounded immediately in terms of $h(t)$ and $h_U(f)$).
 
-  \item \textbf{All-degrees uniform effective Mordell (\decl{AllDegrees.Mordell}, \code{project-06})} \lblLean. Under the same plane-model hypotheses as \decl{EffectiveMordell.Plane} (with $d = [K:\mathbb{Q}]$ no longer appearing in any exponential factor),
+  \item \textbf{All-degrees uniform effective Mordell (\decl{AllDegrees.Mordell}, \code{project-06})}. Under the same plane-model hypotheses as \decl{EffectiveMordell.Plane} (with $d = [K:\mathbb{Q}]$ no longer appearing in any exponential factor),
   \begin{equation}
   \label{eq:ems-alldegrees-mordell}
   h(P_j) \;\le\; \delta^{2^{420}} \left( H + \frac{\log |\Delta_K|}{[K:\mathbb{Q}]} + \bigl(1 + \log [K:\mathbb{Q}]\bigr)^{2^{55}} \right).
   \end{equation}
-  Compared with~\eqref{eq:em-plane-bound}, the dependence on the curve degree $\delta$ drops from exponential-in-$d$ to polynomial $\delta^{2^{420}}$, the discriminant enters in normalized root-discriminant form $(\log |\Delta_K|)/[K:\mathbb{Q}]$, and the remaining dependence on $[K:\mathbb{Q}]$ is polylogarithmic \lblInterp.
+  Compared with~\eqref{eq:em-plane-bound}, the dependence on the curve degree $\delta$ drops from exponential-in-$d$ to polynomial $\delta^{2^{420}}$, the discriminant enters in normalized root-discriminant form $(\log |\Delta_K|)/[K:\mathbb{Q}]$, and the remaining dependence on $[K:\mathbb{Q}]$ is polylogarithmic.
 
-  \item \textbf{All-degrees effective Siegel for $S$-integral points (\decl{AllDegrees.Siegel}, \code{project-06})} \lblLean. The predicate \decl{Type' G g n} states that $G \in \Qbar[X_0, X_1]$ is irreducible and cuts out a function field $\Omega = \Qbar(x,y)$ of genus $g$ with exactly $n = \#\{v \in \operatorname{Place}(\Omega) : v(x) > 1 \lor v(y) > 1\}$ places at infinity (poles of $x$ or $y$; since $x$ is transcendental, $n \ge 1$). Whenever $2g + n > 2$ (negative Euler characteristic $\chi = 2 - 2g - n < 0$, i.e., $g=0, n \ge 3$ or $g \ge 1, n \ge 1$) and $S$ is a finite set of finite places of $K$, every $S$-integral affine solution $P \in \mathcal{O}_{K,S}^2$ of $G(P) = 0$ satisfies
+  \item \textbf{All-degrees effective Siegel for $S$-integral points (\decl{AllDegrees.Siegel}, \code{project-06})}. The predicate \decl{Type' G g n} states that $G \in \Qbar[X_0, X_1]$ is irreducible and cuts out a function field $\Omega = \Qbar(x,y)$ of genus $g$ with exactly $n = \#\{v \in \operatorname{Place}(\Omega) : v(x) > 1 \lor v(y) > 1\}$ places at infinity (poles of $x$ or $y$; since $x$ is transcendental, $n \ge 1$). Whenever $2g + n > 2$ (negative Euler characteristic $\chi = 2 - 2g - n < 0$, i.e., $g=0, n \ge 3$ or $g \ge 1, n \ge 1$) and $S$ is a finite set of finite places of $K$, every $S$-integral affine solution $P \in \mathcal{O}_{K,S}^2$ of $G(P) = 0$ satisfies
   \begin{equation}
   \label{eq:ems-alldegrees-siegel}
   h(P_j) \;\le\; \delta^{2^{420}} \left( H + \frac{1}{[K:\mathbb{Q}]}\sum_{v \in S} \log N(v) + \frac{\log |\Delta_K|}{[K:\mathbb{Q}]} + \bigl(1 + \log [K:\mathbb{Q}]\bigr)^{2^{55}} \right).
@@ -101,7 +103,7 @@ In mathematical terms, \code{EffectiveMordellSharp.lean} states four height ineq
 \subsection{Surrounding Diophantine Statements in the Release}
 \label{subsec:surrounding}
 
-Table~\ref{tab:surrounding} situates \code{EffectiveMordell} and \code{EffectiveMordellSharp} alongside the other Mordell-related and Diophantine-approximation statements in \code{statements/*.lean} \lblLean{} \lblCheck. The constants visible in the statements fall into two groups: \code{EffectiveMordell}, \code{EffectiveMordellSharp}, \code{MordellPlaneCurves}, \code{EffectiveRoth}, \code{EffectiveSubspace}, and \code{EffectiveRidout} carry explicit closed forms of bounded exponential height, whereas \code{EffectiveFaltings}, \code{EffectiveShafarevich}, \code{SharpMordellConjecture}, \code{UniformMordellCount}, and \code{UniformMordellCountSharp} carry constants built from the Ackermann function $\operatorname{ack}(k, \cdot)$ \lblLean. We traced the proof route only for \code{EffectiveMordell} and the \decl{Special} part of \code{EffectiveMordellSharp} (Section~\ref{sec:architecture}). We did not inspect the proofs of the other statements in the table, so we do not claim that the two groups correspond to two methods of proof \lblInterp.
+Table~\ref{tab:surrounding} situates \code{EffectiveMordell} and \code{EffectiveMordellSharp} alongside the other Mordell-related and Diophantine-approximation statements in \code{statements/*.lean}, with the project in which each is proved \cite{SutherlandReadable2026}. The constants visible in the statements fall into two groups: \code{EffectiveMordell}, \code{EffectiveMordellSharp}, \code{MordellPlaneCurves}, \code{EffectiveRoth}, \code{EffectiveSubspace}, and \code{EffectiveRidout} carry explicit closed forms of bounded exponential height, whereas \code{EffectiveFaltings}, \code{EffectiveShafarevich}, \code{SharpMordellConjecture}, \code{UniformMordellCount}, and \code{UniformMordellCountSharp} carry constants built from the Ackermann function $\operatorname{ack}(k, \cdot)$. This is a remark about the statements only. We followed the proofs of just the first three rows of the table (Section~\ref{sec:architecture}), so we do not claim that the two groups correspond to two methods of proof.
 
 \begin{table}[t]
 \centering
@@ -109,7 +111,7 @@ Table~\ref{tab:surrounding} situates \code{EffectiveMordell} and \code{Effective
 \renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Published statement} & \textbf{Proj.} & \textbf{Mathematical content} \lblLean & \textbf{Constant shape} \lblLean \\
+\textbf{Published statement} & \textbf{Proj.} & \textbf{Mathematical content} & \textbf{Constant shape} \\
 \midrule
 \code{EffectiveMordell} & 03 & Plane-model height bound (\decl{Plane}) + scheme-theoretic genus equivalence (\decl{PlaneGenus}, \decl{JointStatement}) & $(15\delta d)^{2\cdot 10^9 d}(1+H+\log|\Delta_K|) + (15\delta d)^{4\cdot 10^{16} d}$ \\
 \code{EffectiveMordellSharp} (\decl{SmoothPlane}) & 03 & Smooth plane curves ($N \ge 4$, all $\mathbb{P}^2$ charts; part of \decl{Special}) & $(15 N d)^{2\cdot 10^8 d}(1+h_P(G)+\log|\Delta_F|) + (15 N d)^{4\cdot 10^{15} d}$ \\
@@ -125,6 +127,6 @@ Table~\ref{tab:surrounding} situates \code{EffectiveMordell} and \code{Effective
 \code{EffectiveSubspace} & 11 & Effective Schmidt subspace theorem over number fields (single hyperplane of bounded height) & $2^{(16(n+R+1))^{3n+70} (d+1)^7 (t+1)^6 (\log_2((d+1)(t+1))+1)^7}$ \\
 \bottomrule
 \end{tabularx}
-\caption{Effective Mordell statements and surrounding Diophantine theorems in \code{statements/*.lean} \lblLean{} \lblCheck.}
+\caption{Effective Mordell statements and surrounding Diophantine theorems in \code{statements/*.lean}.}
 \label{tab:surrounding}
 \end{table}

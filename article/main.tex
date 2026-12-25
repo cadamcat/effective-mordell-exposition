@@ -40,11 +40,8 @@
 \definecolor{BoxBg}{HTML}{F5F8FC}
 \definecolor{CodeBg}{HTML}{F7F9FB}
 \definecolor{RuleGray}{HTML}{C6D3E1}
-\definecolor{TagClass}{HTML}{2D5A27}
-\definecolor{TagPaper}{HTML}{7A4B00}
-\definecolor{TagLean}{HTML}{1C4F8F}
-\definecolor{TagCheck}{HTML}{5B2C6F}
-\definecolor{TagInterp}{HTML}{8B2635}
+\definecolor{FigViolet}{HTML}{5B2C6F}
+\definecolor{FigRed}{HTML}{8B2635}
 
 % Dedicated math/symbol font face for Unicode Lean glyphs strictly inside VerbatimInput
 \newfontface\leanmathfont[Scale=0.86]{STIXTwoMath-Regular.otf}
@@ -95,14 +92,6 @@
 }
 \fvset{codes={\enableleanunicode}}
 
-% Epistemic label tags
-\newcommand{\tagbox}[2]{{\sffamily\bfseries\scriptsize\textcolor{#1}{[#2]}}}
-\newcommand{\lblClass}{\tagbox{TagClass}{Classical}}
-\newcommand{\lblPaper}{\tagbox{TagPaper}{Paper claim}}
-\newcommand{\lblLean}{\tagbox{TagLean}{Stated in the Lean source}}
-\newcommand{\lblCheck}{\tagbox{TagCheck}{Reported by the checker}}
-\newcommand{\lblInterp}{\tagbox{TagInterp}{Interpretation}}
-
 % Running headers
 \pagestyle{fancy}
 \fancyhf{}
@@ -135,18 +124,6 @@
   #1
 }
 
-\newtcolorbox{calloutbox}[1]{
-  breakable,
-  enhanced,
-  colback=BoxBg,
-  colframe=NavyAccent,
-  leftrule=2.5pt, rightrule=0.4pt, toprule=0.4pt, bottomrule=0.4pt,
-  arc=2pt,
-  left=8pt, right=8pt, top=6pt, bottom=6pt,
-  fonttitle=\sffamily\bfseries\small\color{NavyAccent},
-  title={#1}
-}
-
 \newcommand{\Qbar}{\overline{\mathbb{Q}}}
 \newcommand{\Fbar}{\overline{\mathbb{F}}}
 \newcommand{\OK}{\mathcal{O}_K}
@@ -164,14 +141,14 @@
 \large\mdseries What the Lean statements of Alp{\"o}ge, an anonymous collaborator, and Claude say\\
 and how they are proved}
 \author{\sffamily Yao Xu}
-\date{\sffamily\small Version 1.1, 24 December 2026}
+\date{\sffamily\small Version 1.2, 25 December 2026}
 
 \begin{document}
 \maketitle
 \thispagestyle{plain}
 
 \begin{abstract}
-\noindent On 7 December 2026, Levent Alp{\"o}ge and an anonymous collaborator (working with Claude) announced 41 Lean 4 formal statements in arithmetic geometry and number theory, including explicit height bounds for rational points on curves of genus $g \ge 2$ (\code{EffectiveMordell.lean} and \code{EffectiveMordellSharp.lean}), backed by 15 Lean projects released on 12 December 2026 (14.58 million lines when counted project by project; many files occur in several projects) \lblCheck. Independent proof-checker runs reported by Andrew Sutherland accept proofs of all 41 statements from Lean's three standard axioms, while noting that kernel acceptance alone does not settle whether the published formal statements express the intended mathematical conjectures \lblCheck. This article addresses that open question for the effective Mordell conjecture (MathDB \#408864). We (i) situate the conjecture and review prior ineffective, conditional, and special-case methods; (ii) translate every definition and theorem in \code{EffectiveMordell.lean}, \code{EffectiveMordellSharp.lean}, and the surrounding Mordell statements into standard mathematical language, comparing each match and discrepancy against MathDB \#408864; and (iii) reconstruct the proof architecture directly from the 8,042-module Lake project \code{03-effective-mordell-skolem-ridout}. Contrary to earlier conjectural routes via modularity, Faltings--Parshin--Shafarevich, Vojta--Bombieri, or Elkies's $abc$--Belyi reduction, the Lean proof of \code{EffectiveMordell.Plane} applies a level-2 truncated Witt-vector prime-vanishing criterion directly to weighted-homogeneous curve models, bootstrapped from an arithmetic Gaussian geometry and a combinatorial dyadic four-cycle lower bound \lblLean.
+\noindent On 7 December 2026, Levent Alp{\"o}ge and an anonymous collaborator (working with Claude) announced 41 formal statements in Lean 4, among them explicit height bounds for the rational points on curves of genus $g \ge 2$. The proofs followed on 12 December as 15 Lean projects, and in our sources they exist only as Lean code. This article explains what the two effective Mordell files, \code{EffectiveMordell.lean} and \code{EffectiveMordellSharp.lean}, say and how the first of them, together with part of the second, is proved. We begin with the conjecture, the reasons why the classical proofs of finiteness give no height bound, and what was known in special cases and conditionally. We then write every definition and theorem of the two files in ordinary mathematical language and compare them clause by clause with the conjecture as MathDB entry \#408864 states it. The main statement bounds, by an explicit formula, the heights of the points of every geometrically irreducible affine plane curve of genus at least two, singular or not, over every number field. In our reading, two steps separate it from MathDB's conjecture: passing from a smooth curve in projective space to a plane model, and turning the formula into an algorithm. Both are classical, but neither is formalized in these files. Finally, we describe the proof from its Lean source. It does not follow the earlier strategies by way of modularity, the Shafarevich conjecture, the method of Vojta and Bombieri, or Elkies's reduction from $abc$. It assumes that a point has very large height and derives a contradiction at one suitable prime: a general theorem makes a whole class of polynomials in truncated Witt coordinates vanish at the point, while the geometry of the curve yields a polynomial of the class that does not. The general theorem in turn rests on an arithmetic Gaussian geometry built from a combinatorial lower bound for four-cycles of sign tables. Andrew Sutherland reports that several independent proof checkers accept the proofs of all 41 statements from Lean's three standard axioms, and he notes that this does not settle whether the statements say what is intended. We compared statements and read source code; we did not build or check any proof.
 \end{abstract}
 
 \tableofcontents

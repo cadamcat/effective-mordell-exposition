@@ -5,18 +5,21 @@ An exposition of the effective Mordell result announced on 7 December 2026 by Le
 [Read the article (PDF)](https://github.com/cadamcat/effective-mordell-exposition/releases/latest/download/effective-mordell-exposition-article.pdf) · [MathDB problem #408864](https://mathdb.com/p/408864)
 
 - Author: Yao Xu.
-- Version: v1.1.0.
-- Date: 24 December 2026.
+- Version: v1.2.0.
+- Date: 25 December 2026.
 
-## Status of each part
+## What it covers and what was checked
 
-- **Lean statements:** the published statements (`EffectiveMordell.lean`, `EffectiveMordellSharp.lean` and related files) give explicit height bounds for the points of plane models of curves of genus at least two over number fields. The article compares them clause by clause with MathDB's formulation: plane affine models rather than arbitrary curves in projective space, closed-form bounds rather than a formalized algorithm, the height normalizations, and the cases each statement covers.
-- **Checks:** Andrew Sutherland reports that the proofs were built and accepted by several independent checkers, and that this does not settle whether the statements express the intended conjecture. We report his pages; we did **not** build or check the proofs ourselves.
-- **Not established here:** an independent mathematical assessment of the result.
-
-Claims in the article carry one of five labels: **Classical** (established literature, cited), **Paper claim** (asserted in one of Alpöge's earlier papers), **Stated in the Lean source** (read from the pinned Lean source, not built by us), **Reported by the checker** (from Sutherland's verification pages and README, or from MathDB's status note where that is cited), and **Interpretation** (our explanation or comparison).
+The published Lean statements (`EffectiveMordell.lean`, `EffectiveMordellSharp.lean` and related files) give explicit height bounds for the points of plane models of curves of genus at least two over number fields. The article compares them clause by clause with the conjecture as MathDB states it: plane affine models rather than arbitrary curves in projective space, closed-form bounds rather than a formalized algorithm, the height normalizations, and the cases each statement covers. Andrew Sutherland reports that the proofs were built and accepted by several independent checkers, and that this does not settle whether the statements express the intended conjecture. We read the Lean source and compared the statements; we did **not** build or check the proofs. MathDB's note of 21 December 2026 found no independent mathematical assessment of the result.
 
 This exposition has not been peer reviewed. Our contribution is the explanation, the comparison of MathDB's conjecture with the Lean statements, and the map of the proof's architecture from the Lean development. The mathematics is due to the authors cited. Developed with AI assistance.
+
+## Changes in v1.2.0
+
+- The text now says in words where a statement comes from. The labels on claims, and the box that explained them, are gone.
+- Short explanations in words precede the hard steps: why finiteness proofs do not bound heights, the idea of Alpöge's two earlier papers, how the Lean files encode the genus, the proof in outline, and each of its layers.
+- Earlier and parallel work that Alpöge's papers name is now credited: Murty–Pasten, von Känel, Baldi–Grossi, Poonen, Bogomolov–Tschinkel, and Patrikis–Voloch–Zarhin.
+- Each caveat appears in full once, and status statements carry dates.
 
 ## Changes in v1.1.0
 
